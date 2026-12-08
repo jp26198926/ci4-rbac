@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\RoleModel;
+use App\Models\RolePermissionModel;
+use App\Models\ModuleModel;
+use App\Models\PermissionModel;
+
+class RoleController extends BaseController
+{
+    protected $moduleSlug = 'roles';
+
+    public function index()
+    {
+        $moduleModel     = new ModuleModel();
+        $permissionModel = new PermissionModel();
+
+        return $this->renderPage('roles/index', [
+            'page_name'         => 'Role',
+            'parent_menu'       => 'Administration',
+            'module'            => $this->moduleSlug,
+            'module_permission' => $this->session->get('module_permission')[$this->moduleSlug] ?? [],
+            'all_modules'       => $moduleModel->search(''),
+            'all_permissions'   => $permissionModel->search(''),
+        ]);
+    }
+
+    public function search()
+    {
+        $model = new RoleModel();
+        $q     = $this->request->getGet('search') ?? '';
+        return $this->respondOk($model->search($q));
+    }
+
+    public function create()
+    {
+        if (!can('add', $this->moduleSlug)) return $this->denyAccess();
+        $model = new RoleModel();
+        $rules = ['name' => 'required|max_length[100]|is_unique[roles.name]'];
+        if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
+        $model->insert(['name' => $this->request->getPost('name')]);
+        return $this->respondOk(null, 'Successfully Saved!');
+    }
+
+    public function read($id)
+    {
+        $model = new RoleModel();
+        $row   = $model->find($id);
+        if (!$row) return $this->respondError('Error: Record not found.');
+        return $this->respondOk($row);
+    }
+
+    public function update($id)
+    {
+        if (!can('modify', $this->moduleSlug)) return $this->denyAccess();
+        $model = new RoleModel();
+        $rules = ['name' => 'required|max_length[100]|is_unique[roles.name,id,' . $id . ']'];
+        if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
+        $model->update($id, ['name' => $this->request->getPost('name')]);
+        return $this->respondOk(null, 'Successfully Saved!');
+    }
+
+    public function permissions($roleId)
+    {
+        $model = new RolePermissionModel();
+        return $this->respondOk($model->byRole((int) $roleId));
+    }
+
+    public function addPermission()
+    {
+        if (!can('modify', $this->moduleSlug)) return $this->denyAccess();
+        $model = new RolePermissionModel();
+        $rules = [
+            'role_id'       => 'required|integer',
+            'module_id'     => 'required|integer',
+            'permission_id' => 'required|integer',
+        ];
+        if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
+        $model->insert([
+            'role_id'       => (int) $this->request->getPost('role_id'),
+            'module_id'     => (int) $this->request->getPost('module_id'),
+            'permission_id' => (int) $this->request->getPost('permission_id'),
+        ]);
+        return $this->respondOk(null, 'Successfully Saved!');
+    }
+
+    public function deletePermission($id)
+    {
+        if (!can('modify', $this->moduleSlug)) return $this->denyAccess();
+        $model = new RolePermissionModel();
+        if (!$model->find($id)) return $this->respondError('Error: Record not found.');
+        $model->delete($id);
+        return $this->respondOk(null, 'Successfully Deleted!');
+    }
+}

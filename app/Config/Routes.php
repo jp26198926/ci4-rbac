@@ -1,0 +1,63 @@
+<?php
+
+use CodeIgniter\Router\RouteCollection;
+
+/**
+ * @var RouteCollection $routes
+ */
+
+// ── Public ───────────────────────────────────────────────────────────
+$routes->get('/', 'DashboardController::index', ['filter' => 'auth']);
+$routes->get('login', 'AuthController::index', ['filter' => 'guest']);
+$routes->post('login', 'AuthController::authenticate', ['filter' => 'guest']);
+$routes->post('logout', 'AuthController::logout');
+
+// ── Protected ────────────────────────────────────────────────────────
+$routes->group('', ['filter' => 'auth'], function ($routes) {
+    // Dashboard
+    $routes->get('dashboard', 'DashboardController::index');
+
+    // Parents
+    $routes->get('parents', 'ParentController::index');
+    $routes->get('parents/search', 'ParentController::search');
+    $routes->post('parents', 'ParentController::create');
+    $routes->get('parents/(:num)', 'ParentController::read/$1');
+    $routes->post('parents/(:num)', 'ParentController::update/$1');
+
+    // Modules
+    $routes->get('modules', 'ModuleController::index');
+    $routes->get('modules/search', 'ModuleController::search');
+    $routes->post('modules', 'ModuleController::create');
+    $routes->get('modules/(:num)', 'ModuleController::read/$1');
+    $routes->post('modules/(:num)', 'ModuleController::update/$1');
+
+    // Permissions
+    $routes->get('permissions', 'PermissionController::index');
+    $routes->get('permissions/search', 'PermissionController::search');
+    $routes->post('permissions', 'PermissionController::create');
+    $routes->get('permissions/(:num)', 'PermissionController::read/$1');
+    $routes->post('permissions/(:num)', 'PermissionController::update/$1');
+
+    // Roles
+    $routes->get('roles', 'RoleController::index');
+    $routes->get('roles/search', 'RoleController::search');
+    $routes->post('roles', 'RoleController::create');
+    $routes->get('roles/(:num)', 'RoleController::read/$1');
+    $routes->post('roles/(:num)', 'RoleController::update/$1');
+    $routes->get('roles/(:num)/permissions', 'RoleController::permissions/$1');
+    $routes->post('roles/permissions', 'RoleController::addPermission');
+    $routes->post('roles/permissions/delete/(:num)', 'RoleController::deletePermission/$1');
+
+    // Users
+    $routes->get('users', 'UserController::index');
+    $routes->get('users/search', 'UserController::search');
+    $routes->post('users', 'UserController::create');
+    $routes->get('users/(:num)', 'UserController::read/$1');
+    $routes->post('users/(:num)', 'UserController::update/$1');
+    $routes->post('users/status', 'UserController::updateStatus');
+    $routes->post('users/password', 'UserController::changePassword');
+
+    // App Settings
+    $routes->get('app_settings', 'AppSettingController::index');
+    $routes->post('app_settings/save', 'AppSettingController::save');
+});

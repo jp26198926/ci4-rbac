@@ -1,0 +1,38 @@
+<?= $this->extend('layouts/main') ?>
+
+<?= $this->section('content') ?>
+<div class="page-header">
+    <h1><?= esc($page_name) ?>
+        <small><i class="ace-icon fa fa-angle-double-right"></i> manage <?= esc($page_name) ?></small>
+    </h1>
+</div>
+
+<div class="row">
+    <div class="col-xs-12">
+        <div class="table-header">
+            Results for "<?= esc($page_name) ?>"
+            <?php if (can('add', $module)): ?>
+            <div class="pull-right">
+                <button class="btn btn-xs btn-primary" data-toggle="modal" data-target="#modal_new">
+                    <i class="ace-icon fa fa-plus bigger-110"></i> New
+                </button>
+            </div>
+            <?php endif; ?>
+        </div>
+        <div>
+            <table id="tbl_data" class="table table-striped table-bordered table-hover">
+                <thead><tr><th>OPTION</th><th>ROLE NAME</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<?= view('roles/modal_new') ?>
+<?= view('roles/modal_modify') ?>
+<?= view('roles/modal_permission') ?>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script src="<?= js_app_url('roles') ?>"></script>
+<?= $this->endSection() ?>

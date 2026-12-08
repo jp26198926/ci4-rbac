@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\UserModel;
+use App\Models\RoleModel;
+use App\Models\UserStatusModel;
+
+class UserController extends BaseController
+{
+    protected $moduleSlug = 'users';
+
+    public function index()
+    {
+        $roleModel       = new RoleModel();
+        $userStatusModel = new UserStatusModel();
+
+        return $this->renderPage('users/index', [
+            'page_name'         => 'User',
+            'parent_menu'       => 'Administration',
+            'module'            => $this->moduleSlug,
+            'module_permission' => $this->session->get('module_permission')[$this->moduleSlug] ?? [],
+            'all_roles'         => $roleModel->search(''),
+            'all_statuses'      => $userStatusModel->orderBy('id')->findAll(),
+        ]);
+    }
+
+    public function search()
+    {
+        $model = new UserModel();
+        $q     = $this->request->getGet('search') ?? '';
+        return $this->respondOk($model->search($q));
+    }
+
+    public function create()
+    {
+        if (!can('add', $this->moduleSlug)) return $this->denyAccess();
+        $model = new UserModel();
+        $rules = [
+            'username'   => 'required|max_length[50]|is_unique[users.username]',
+            'password'   => 'required|min_length[6]',
+            'repassword' => 'required|matches[password]',
+            'fname'      => 'required|max_length[50]',
+            'mname'      => 'permit_empty|max_length[50]',
+            'lname'      => 'required|max_length[50]',
+            'email'      => 'permit_empty|valid_email|max_length[100]',
+            'position'   => 'permit_empty|max_length[50]',
+            'role_id'    => 'required|integer',
+        ];
+        if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
+
+        $password = $this->request->getPost('password');
+        $model->insert([
+            'username'       => $this->request->getPost('username'),
+            'password'       => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
+            'fname'          => $this->request->getPost('fname'),
+            'mname'          => $this->request->getPost('mname') ?? '',
+            'lname'          => $this->request->getPost('lname'),
+            'email'          => $this->request->getPost('email'),
+            'position'       => $this->request->getPost('position'),
+            'role_id'        => (int) $this->request->getPost('role_id'),
+            'status_id'      => 1,
+            'signature_data' => $this->request->getPost('signature_data'),
+            'created_by'     => $this->session->get('user_id') ?? 0,
+            'date_created'   => date('Y-m-d H:i:s'),
+        ]);
+        return $this->respondOk(null, 'Successfully Saved!');
+    }
+
+    public function read($id)
+    {
+        $model = new UserModel();
+        $row   = $model->find($id);
+        if (!$row) return $this->respondError('Error: Record not found.');
+        return $this->respondOk($row);
+    }
+
+    public function update($id)
+    {
+        if (!can('modify', $this->moduleSlug)) return $this->denyAccess();
+        $model = new UserModel();
+        $rules = [
+            'username' => 'required|max_length[50]|is_unique[users.username,id,' . $id . ']',
+            'fname'    => 'required|max_length[50]',
+            'mname'    => 'permit_empty|max_length[50]',
+            'lname'    => 'required|max_length[50]',
+            'email'    => 'permit_empty|valid_email|max_length[100]',
+            'position' => 'permit_empty|max_length[50]',
+            'role_id'  => 'required|integer',
+        ];
+        if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
+
+        $model->update($id, [
+            'username'       => $this->request->getPost('username'),
+            'fname'          => $this->request->getPost('fname'),
+            'mname'          => $this->request->getPost('mname') ?? '',
+            'lname'          => $this->request->getPost('lname'),
+            'email'          => $this->request->getPost('email'),
+            'position'       => $this->request->getPost('position'),
+            'role_id'        => (int) $this->request->getPost('role_id'),
+            'signature_data' => $this->request->getPost('signature_data'),
+        ]);
+        return $this->respondOk(null, 'Successfully Saved!');
+    }
+
+    public function updateStatus()
+    {
+        if (!can('modify', $this->moduleSlug)) return $this->denyAccess();
+        $model = new UserModel();
+        $rules = [
+            'id'        => 'required|integer',
+            'status_id' => 'required|integer',
+        ];
+        if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
+
+        $id = (int) $this->request->getPost('id');
+        if (!$model->find($id)) return $this->respondError('Error: Record not found.');
+
+        $model->update($id, ['status_id' => (int) $this->request->getPost('status_id')]);
+        return $this->respondOk(null, 'Successfully Saved!');
+    }
+
+    public function changePassword()
+    {
+        if (!can('modify', $this->moduleSlug)) return $this->denyAccess();
+        $model = new UserModel();
+        $rules = [
+            'id'         => 'required|integer',
+            'password'   => 'required|min_length[6]',
+            'repassword' => 'required|matches[password]',
+        ];
+        if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
+
+        $id = (int) $this->request->getPost('id');
+        if (!$model->find($id)) return $this->respondError('Error: Record not found.');
+
+        $password = $this->request->getPost('password');
+        $model->update($id, [
+            'password' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
+        ]);
+        return $this->respondOk(null, 'Successfully Saved!');
+    }
+}

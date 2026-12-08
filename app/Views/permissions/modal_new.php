@@ -1,0 +1,26 @@
+<!-- NEW MODAL -->
+<div id="modal_new" class="modal fade" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">×</button>
+                <h4 class="modal-title">New Permission</h4>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger modal_error hidden"></div>
+                <form id="form_new">
+                    <div class="form-group">
+                        <label>Permission</label>
+                        <input type="text" class="form-control" name="name" id="txt_new_name" required />
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-sm btn-primary btn_save_new">
+                    <i class="ace-icon fa fa-check"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
