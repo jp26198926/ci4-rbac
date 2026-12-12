@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\ModuleModel;
 use App\Models\ParentModel;
 
 class ParentController extends BaseController
@@ -22,7 +23,11 @@ class ParentController extends BaseController
     {
         $model = new ParentModel();
         $q = $this->request->getGet('search') ?? '';
-        return $this->respondOk($model->search($q));
+        $filters = [
+            'name'        => (string) $this->request->getGet('name'),
+            'description' => (string) $this->request->getGet('description'),
+        ];
+        return $this->respondOk($model->search($q, $filters));
     }
 
     public function create()
@@ -61,5 +66,17 @@ class ParentController extends BaseController
             'sort_order' => (int)($this->request->getPost('sort_order') ?? 1),
         ]);
         return $this->respondOk(null, 'Successfully Saved!');
+    }
+
+    public function delete($id)
+    {
+        if (!can('delete', $this->moduleSlug)) return $this->denyAccess();
+        $model = new ParentModel();
+        $row = $model->find($id);
+        if (!$row) return $this->respondError('Error: Record not found.');
+        $childCount = (new ModuleModel())->where('parent_id', $id)->countAllResults();
+        if ($childCount > 0) return $this->respondError('Error: Cannot delete, child module(s) exist.');
+        $model->delete($id);
+        return $this->respondOk(null, 'Successfully Deleted!');
     }
 }

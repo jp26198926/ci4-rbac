@@ -1,0 +1,197 @@
+# Agent Guide — Module List Page UI Spec
+
+Standard for every CRUD list page in this app (Ace Admin / Bootstrap 3).
+Ported from the agl project's print-ready design. **Reference implementation:**
+`app/Views/parents/index.php` + `app/Views/parents/script/parents.js` (with `modal_new.php`,
+`modal_modify.php`, `modal_asearch.php`). agl reference: `C:\laragon\www\agl\application\views\admin_parent\index.php`
+and `setup_common_status\index.php` (+ `modal_asearch.php`, `report_sales\view_print.php` for print design).
+
+---
+
+## 1. Page structure (`app/Views/<module>/index.php`)
+
+Extends `layouts/main`; sections `content` + `scripts`.
+
+```
+page-header
+  h1: <Parent Menu> » <Page Name> [badge #lbl_count]
+      right: .input-group.pull-right (15em)  → search bar (§5–§7)
+row > col-xs-12
+  .table-header.clearfix
+      "Result List" [badge #lbl_result_info]  |  right: .tableTools-container (§4)
+  table#tbl_data (§3)
+modals: modal_new, modal_modify, modal_asearch
+scripts: window.EXPORT_INFO (§8) + js_app_url('<module>')
+```
+
+Key markup (from `parents/index.php`):
+
+```html
+<h1><?= esc(ucwords($parent_menu ?? '')) ?>
+    <small><i class="ace-icon fa fa-angle-double-right"></i> <?= esc($page_name) ?>
+        <span id="lbl_count" class="badge badge-warning">0</span></small>
+    <div class="input-group pull-right" style="width: 15em;">
+        <input id="txt_search" class="form-control" type="text" placeholder="Search" />
+        <span class="input-group-btn">
+            <button id="btn_search"  class="btn btn-sm btn-primary" title="Search" data-toggle="tooltip">
+                <i class="ace-icon fa fa-search bigger-110"></i> Go!</button>
+            <button id="btn_asearch" class="btn btn-sm btn-info" title="Advance Search" data-toggle="tooltip">
+                <i class="ace-icon fa fa-search-plus bigger-110"></i></button>
+            <?php if (can('add', $module)): ?>
+            <button id="btn_new" class="btn btn-sm btn-success" title="New" data-toggle="tooltip">
+                <i class="ace-icon fa fa-plus bigger-110"></i></button>
+            <?php endif; ?>
+        </span>
+    </div>
+</h1>
+```
+
+## 2. Page script file (`app/Views/<module>/script/<module>.js`)
+
+IIFE using `window.App` from `core.js`:
+`{ BASE_URL, api, can, escapeHtml, notify, disableBtn, enableBtn, showModalError, hideModalError }`.
+Keep `parents.js`'s structure: `buildExportButtons()`, `customizePdf()`, `reloadTable()`,
+`loadTable()` / `runQuickSearch()` / `runAdvanceSearch()`, `populateTable()`, save/edit/delete handlers,
+and one `$(...)` init block that wires ALL events **once** (never bind `shown.bs.modal` inside a click
+handler — it stacks).
+
+## 3. DataTable
+
+- Markup: `table#tbl_data.table.table-bordered.table-hover.table-striped.table-fixed-header`
+  with `<thead class="header">` and a placeholder row `<td align="center" colspan="N">Use search button to display record</td>`.
+  (`table-fixed-header.css/.js` are loaded globally in `layouts/partials`; init `$('.table-fixed-header').fixedHeader()` lives in `script.php`.)
+- Columns: `OPTION | <ENTITY> NAME | DESCRIPTION | ICON | ORDER` (adjust per module).
+- **Client-side** data loading (no serverSide/ajax). Rows are passed as a `dataSet` array:
+
+```js
+table = $('#tbl_data').DataTable({
+    destroy: true,
+    bAutoWidth: false,
+    aoColumns: [{ bSortable: false, className: 'text-center' }, null, null, null, null],
+    data: dataSet,
+    aaSorting: []
+});
+```
+
+- Do NOT use the shared `createDataTable()` from `core.js` on these pages — build the table locally
+  (keeps export-tool placement and `aoColumns` config per module).
+- After render: `$('#lbl_count').text(rows.length)` and
+  `$('#lbl_result_info').text(rows.length + ' record(s)')`.
+
+## 4. Export tools (`.tableTools-container` in the table-header bar)
+
+Buttons are created per render and moved into the bar. **Empty the container first** —
+`table.destroy()` does not remove the previous button group (duplicate/leak bug):
+
+```js
+$('.tableTools-container').empty();
+// ... DataTable init ...
+$.fn.dataTable.Buttons.defaults.dom.container.className = 'dt-buttons btn-overlap btn-group btn-overlap';
+const buttonsInst = new $.fn.dataTable.Buttons(table, { buttons: buildExportButtons() });
+buttonsInst.container().appendTo($('.tableTools-container'));
+```
+
+Button set (icon-only, `btn btn-white btn-primary btn-bold`, all with
+`exportOptions: { columns: [1..N] }` to skip the OPTION column):
+`copy` (fa-copy pink) · `csv` (fa-file-excel-o green) · `excel` (fa-file-excel-o green) ·
+`pdf` (fa-file-pdf-o red, §8) · `print` (fa-print grey). No pdfMake-less `pdf`, no Flash buttons.
+
+### Corporate PDF (`customize: customizePdf`)
+
+Mirrors agl's print design (see `agl/.../report_sales/view_print.php`), corporate blue `#2c5aa0`:
+
+- `doc.header` (every page): company name (16pt bold blue) + address/contact (8pt `#555`) + blue rule.
+- Content: centered title `<PAGE NAME> LIST` (14pt bold blue) + `Generated: <date>` (9pt `#666`),
+  grey info box `#f5f5f5` (Prepared By / Total Records), then the data table
+  (blue header row + white text, zebra `#f9f9f9`, borders `#ddd`, ORDER centered).
+- `doc.footer`: grey rule + `Generated by <user> | <company> | <date>` left, `Page X of Y` right.
+- Data comes from `window.EXPORT_INFO` emitted in the view's `scripts` section
+  (`company_name`, `company_address`, `company_contact`, `page_name`, `username` — from `sharedData()`).
+
+## 5. Action buttons (OPTION column)
+
+Icon-on-button, `data-id` + tooltip; one delegated handler each in the init block:
+
+```js
+can('modify') ? `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil"
+                  title="Modify" data-toggle="tooltip"></button>` : '';
+can('delete') ? `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle"
+                  title="Delete" data-toggle="tooltip"></button>` : '';
+```
+
+- Edit → `GET <module>/{id}` → fill `#modal_modify` → `POST <module>/{id}`.
+- Delete → `bootbox.confirm('Are you sure…', (ok) => { … })` → `POST <module>/delete/{id}` →
+  `notify` + `loadTable()`. **The confirm callback must be a plain function** (bootbox 4 +
+  jQuery 2 `isFunction` rejects `async` callbacks — "confirm requires a callback").
+- Delete endpoints must refuse deletion when child rows exist (no FK on `modules.parent_id`).
+
+## 6. Quick search
+
+- `#txt_search` + `#btn_search` ("Go!") in the page-header input-group; Enter (`e.which === 13`) also fires.
+- Sends only `search` to `GET <module>/search` → LIKE on name OR description.
+- **Independent of advanced search** (hidden advanced filters must NOT leak into Go!).
+
+## 7. Advance search
+
+- `#btn_asearch` (fa-search-plus) opens `#modal_asearch` (view partial `<module>/modal_asearch.php`).
+- Modal: `#form_asearch` with one input per filter field (`#name_asearch`, `#description_asearch` …),
+  footer `#btn_asearch_start` (btn-info, fa-check "Search") + Cancel.
+- Submit sends **only** the non-empty field values to the same `GET <module>/search` endpoint;
+  server ANDs them (per-field `LIKE` in the model). Enter in a field submits.
+- Error display uses the project convention compatible with helpers:
+  `<div class="alert alert-danger modal_error hidden"></div>` +
+  `showModalError('#modal_asearch', msg)` / `hideModalError(...)`.
+  (NOT agl's `display:none` + `.modal_error_msg` markup.)
+
+## 8. New entry
+
+- `#btn_new` in the search bar (btn-success, fa-plus), gated by PHP `can('add', $module)`.
+- Open the modal **from JS** (`$('#modal_new').modal('show')` after `$('#form_new')[0].reset()` +
+  `hideModalError`) — do not use `data-toggle="modal"` on the button: it collides with
+  `data-toggle="tooltip"` (duplicate attribute; first one wins).
+- Save: `api.post(BASE_URL + '/<module>', $('#form_new').serialize())` → on success
+  `notify('success', …)` + `loadTable()`, else `showModalError`.
+
+## 9. Backend contract
+
+- JSON: `respondOk($data, $msg)` → `{success:true, message, data}` /
+  `respondError($msg)` → `{success:false, message}` (BaseController).
+- `search()`: reads GET `search`, `name`, `description` → `Model::search($q, $filters)`
+  (`$q` = LIKE name OR description; `$filters` = AND-ed per-field LIKEs; `orderBy sort_order DESC`).
+- Routes (inside the `auth` filter group):
+
+```php
+$routes->get('parents/search', 'ParentController::search');
+$routes->post('parents', 'ParentController::create');
+$routes->get('parents/(:num)', 'ParentController::read/$1');
+$routes->post('parents/(:num)', 'ParentController::update/$1');
+$routes->post('parents/delete/(:num)', 'ParentController::delete/$1');   // delete = POST, 3 segments
+```
+
+- Permissions gate everything: `can('add'|'modify'|'delete', $this->moduleSlug)` server-side,
+  `can('add'|'modify'|'delete')` client-side. Permission names come from the `permissions` table
+  (seeded: Add, Modify, Delete, Sendback, Audit, Activate, Print, Generate, Export).
+
+## 10. Shared infrastructure — rules & gotchas
+
+| Topic | Rule |
+|---|---|
+| `core.js` `can()` | `data-permissions` is a **name list** (`["add","modify"]`); `core.js` normalizes it to a map. Do not change the shape without updating both. |
+| Tooltips | jQuery UI loads AFTER Bootstrap and hijacks `$.fn.tooltip`. `script.php` keeps Bootstrap's as `.tooltip()` (what the Ace theme + this spec expect) and stores jQuery UI's as `.uiTooltip()`. Do not reorder/remove that shim. |
+| JSZip | `buttons.html5` (Buttons 1.1.2, 2015) calls `zip.generate({type:'blob'})` = **JSZip 2.x API**. `jszip.min.js` must stay on **2.x** (2.6.1). Upgrading to 3.x silently breaks Excel export. |
+| pdfMake | The same `buttons.html5` calls `createPdf(doc).getBuffer(cb)` = **pdfMake 0.1.x API**. Keep `pdfmake.min.js` + `vfs_fonts.min.js` on **0.1.x** (0.1.66). pdfMake 0.2.x breaks it silently. |
+| Obfuscated builds | Page scripts live in `app/Views/<module>/script/<module>.js`. Run `node build-js.js` to obfuscate into `public/assets/js/app/<name>.js`. `js_app_url()` serves the public build in production and the readable source (`/app-js/<name>.js`) in development. |
+| bootbox | v4.4.0: confirm callbacks must be plain functions (no `async`). `users.js` has the `bootbox.confirm` precedent. |
+| Exports | Always set `exportOptions: { columns: [...] }` excluding the OPTION column. |
+
+## 11. New-module checklist
+
+1. `app/Views/<module>/index.php` — structure of §1 (badges, search bar, Result List bar, table).
+2. `app/Views/<module>/modal_asearch.php` — filter fields + §7 conventions.
+3. `app/Views/<module>/script/<module>.js` — copy `parents.js` and re-target ids/routes/fields;
+   run `node build-js.js` to refresh `public/assets/js/app/<module>.js`.
+4. Controller: `index()`, `search()` (§9), `create()`, `read()`, `update()`, `delete()` (with child guard).
+5. Model: `search($q, $filters)`.
+6. Routes: five routes as in §9.
+7. Verify in browser: quick search, advanced search (AND), new, edit, delete (+ guard),
+   all 5 export buttons, tooltips on action buttons, no duplicate export tools after 3 searches.

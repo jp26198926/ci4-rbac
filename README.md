@@ -12,7 +12,7 @@ Step-by-step guide to add a new feature module to this CodeIgniter 4 RBAC projec
 | Model class | Singular, PascalCase + `Model` | `ProductModel`, `StockMoveModel` |
 | Controller class | Singular, PascalCase + `Controller` | `ProductController` |
 | View folder | Plural, snake_case | `app/Views/products/` |
-| JS module | Same as view folder | `public/assets/js/app/products.js` |
+| JS module | Same as view folder | `app/Views/products/script/products.js` |
 | Module slug (URL + RBAC) | Plural, snake_case, matches URL | `products` |
 | Migration class | `Create` + Singular PascalCase | `CreateProducts` |
 | Seeder class | Singular PascalCase + `Seeder` | `ProductSeeder` |
@@ -41,10 +41,12 @@ app/
     └── products/
         ├── index.php                                 ← grid page
         ├── modal_new.php                             ← create form modal
-        └── modal_modify.php                          ← edit form modal
+        ├── modal_modify.php                          ← edit form modal
+        └── script/
+            └── products.js                           ← ES6 CRUD logic (source)
 
 public/assets/js/app/
-└── products.js                                       ← ES6 CRUD logic
+└── products.js                                       ← obfuscated build output
 
 app/Config/
 └── Routes.php                                        ← add routes
@@ -431,7 +433,7 @@ Same as `modal_new.php` but with `id="modal_modify"`, `id="form_modify"`, hidden
 
 ### 8. JavaScript Module
 
-Create `public/assets/js/app/products.js`:
+Create `app/Views/products/script/products.js`:
 
 ```js
 (() => {
@@ -536,10 +538,13 @@ Create `public/assets/js/app/products.js`:
 - Permission gates via `can('modify')` (not PHP)
 - URLs built from `BASE_URL` (no full URLs in source)
 
-After creating the JS file, generate the minified version:
+After creating the JS file, generate the obfuscated build:
 ```bash
 node build-js.js
 ```
+
+This writes the obfuscated output to `public/assets/js/app/products.js` (same filename).
+Edit the source under `app/Views/<module>/script/`, then re-run the build.
 
 ---
 
@@ -550,11 +555,11 @@ node build-js.js
 - [ ] Controller created (`app/Controllers/ProductController.php`)
 - [ ] Routes added to `app/Config/Routes.php` (inside auth group)
 - [ ] Views created (`app/Views/products/index.php` + modals)
-- [ ] JS module created (`public/assets/js/app/products.js`)
+- [ ] JS module created (`app/Views/products/script/products.js`)
 - [ ] Module registered in `modules` table (name = URL slug)
 - [ ] Parent registered in `parents` table (if new group)
 - [ ] Permissions granted in `role_permissions` for admin role
-- [ ] `node build-js.js` to generate `.min.js`
+- [ ] `node build-js.js` to obfuscate into `public/assets/js/app/`
 - [ ] Test: login → sidebar shows module → search/create/edit works
 
 ---
@@ -596,7 +601,7 @@ Role ID 1 (Administrator) bypasses all checks automatically.
 
 - **Hybrid controllers** — one controller serves both HTML views and JSON API via content negotiation
 - **JSON response format** — `{ success: bool, message: string, data: ... }`
-- **External JS** — no inline `<script>` in views; all logic in `public/assets/js/app/`
-- **Minified in production** — `js_app_url()` helper auto-selects `.min.js` when `CI_ENVIRONMENT=production`
+- **External JS** — no inline `<script>` in views; page logic lives in `app/Views/<module>/script/<module>.js`
+- **Obfuscated in production** — `node build-js.js` writes obfuscated output to `public/assets/js/app/`. `js_app_url()` serves that build in production, and the readable source via `AppJsController` in development.
 - **Secrets masked** — password/API key fields show placeholder, never echo plaintext
 - **Ace Admin** — Bootstrap 3 + jQuery 2.1.4 + FontAwesome 4.5 layout

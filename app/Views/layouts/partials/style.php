@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="<?= asset_url('css/jquery-ui.min.css') ?>" />
 <link rel="stylesheet" href="<?= asset_url('css/chosen.min.css') ?>" />
 <link rel="stylesheet" href="<?= asset_url('css/jquery.gritter.min.css') ?>" />
+<link rel="stylesheet" href="<?= asset_url('css/table-fixed-header.css') ?>" />
 
 <!-- text fonts -->
 <link rel="stylesheet" href="<?= asset_url('css/fonts.googleapis.com.css') ?>" />

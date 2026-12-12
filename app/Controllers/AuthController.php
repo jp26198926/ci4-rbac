@@ -28,7 +28,7 @@ class AuthController extends BaseController
         $password = $this->request->getPost('password');
 
         if (empty($username) || empty($password)) {
-            return $this->respondError('Error: Login Failed, try again!', 401);
+            return $this->respondError('Error: Login Failed, try again!', 400);
         }
 
         $userModel = new UserModel();
@@ -37,7 +37,7 @@ class AuthController extends BaseController
             ->first();
 
         if (!$user || !password_verify($password, $user->password)) {
-            return $this->respondError('Error: Login Failed, try again!', 401);
+            return $this->respondError('Error: Login Failed, try again!', 400);
         }
 
         // Build sidebar & permissions

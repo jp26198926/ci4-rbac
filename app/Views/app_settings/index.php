@@ -252,5 +252,5 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="<?= js_app_url('app-settings') ?>"></script>
+<script src="<?= js_app_url('app_settings') ?>"></script>
 <?= $this->endSection() ?>

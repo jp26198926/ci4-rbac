@@ -12,6 +12,11 @@ $routes->get('login', 'AuthController::index', ['filter' => 'guest']);
 $routes->post('login', 'AuthController::authenticate', ['filter' => 'guest']);
 $routes->post('logout', 'AuthController::logout');
 
+// Readable page scripts (dev only; production uses public/assets/js/app/)
+if (ENVIRONMENT !== 'production') {
+    $routes->get('app-js/(:segment)', 'AppJsController::show/$1');
+}
+
 // ── Protected ────────────────────────────────────────────────────────
 $routes->group('', ['filter' => 'auth'], function ($routes) {
     // Dashboard
@@ -23,6 +28,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('parents', 'ParentController::create');
     $routes->get('parents/(:num)', 'ParentController::read/$1');
     $routes->post('parents/(:num)', 'ParentController::update/$1');
+    $routes->post('parents/delete/(:num)', 'ParentController::delete/$1');
 
     // Modules
     $routes->get('modules', 'ModuleController::index');

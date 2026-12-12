@@ -14,11 +14,17 @@ class ParentModel extends Model
     protected $allowedFields = ['name', 'description', 'icon', 'sort_order'];
     protected $useTimestamps = true;
 
-    public function search(string $q = '')
+    public function search(string $q = '', array $filters = [])
     {
         $builder = $this->builder();
         if ($q !== '') {
             $builder->groupStart()->like('name', $q)->orLike('description', $q)->groupEnd();
+        }
+        if (!empty($filters['name'])) {
+            $builder->like('name', $filters['name']);
+        }
+        if (!empty($filters['description'])) {
+            $builder->like('description', $filters['description']);
         }
         return $builder->orderBy('sort_order', 'DESC')->get()->getResult();
     }

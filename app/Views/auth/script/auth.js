@@ -28,6 +28,7 @@
     };
 
     const doLogin = async () => {
+        
         const username = $username.val().trim();
         const password = $password.val().trim();
 
@@ -66,10 +67,15 @@
             $loginBox.addClass('visible');
         });
 
+        $('#login-form').on('submit', (e) => e.preventDefault());
+
         $btnLogin.on('click', doLogin);
 
         $password.on('keypress', (e) => {
-            if (e.which === 13) doLogin();
+            if (e.which === 13) {
+                e.preventDefault();
+                doLogin();
+            }
         });
     });
 })();

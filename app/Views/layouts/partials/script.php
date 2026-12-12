@@ -5,9 +5,16 @@ if ('ontouchstart' in document.documentElement) document.write("<script src='<?=
 </script>
 <script src="<?= asset_url('js/popper.min.js') ?>"></script>
 <script src="<?= asset_url('js/bootstrap.min.js') ?>"></script>
+<script>window.__bootstrapTooltip = jQuery.fn.tooltip;</script>
 
 <!-- page specific plugin scripts -->
 <script src="<?= asset_url('js/jquery-ui.min.js') ?>"></script>
+<script>
+// jQuery UI overwrites Bootstrap's $.fn.tooltip; the Ace theme expects Bootstrap's
+jQuery.fn.uiTooltip = jQuery.fn.tooltip;
+jQuery.fn.tooltip = window.__bootstrapTooltip;
+delete window.__bootstrapTooltip;
+</script>
 <script src="<?= asset_url('js/bootbox.js') ?>"></script>
 <script src="<?= asset_url('js/chosen.jquery.min.js') ?>"></script>
 <script src="<?= asset_url('js/jquery.gritter.min.js') ?>"></script>
@@ -19,10 +26,17 @@ if ('ontouchstart' in document.documentElement) document.write("<script src='<?=
 <script src="<?= asset_url('js/jquery.dataTables.min.js') ?>"></script>
 <script src="<?= asset_url('js/jquery.dataTables.bootstrap.min.js') ?>"></script>
 <script src="<?= asset_url('js/dataTables.buttons.min.js') ?>"></script>
+<script src="<?= asset_url('js/jszip.min.js') ?>"></script>
+<script src="<?= asset_url('js/pdfmake.min.js') ?>"></script>
+<script src="<?= asset_url('js/vfs_fonts.min.js') ?>"></script>
 <script src="<?= asset_url('js/buttons.html5.min.js') ?>"></script>
 <script src="<?= asset_url('js/buttons.print.min.js') ?>"></script>
 <script src="<?= asset_url('js/buttons.colVis.min.js') ?>"></script>
 <script src="<?= asset_url('js/dataTables.select.min.js') ?>"></script>
+<script src="<?= asset_url('js/table-fixed-header.js') ?>"></script>
+<script>
+$(function () { $('.table-fixed-header').fixedHeader(); });
+</script>
 
 <!-- ace scripts -->
 <script src="<?= asset_url('js/ace-elements.min.js') ?>"></script>

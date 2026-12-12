@@ -55,9 +55,16 @@ if (!function_exists('asset_url')) {
 }
 
 if (!function_exists('js_app_url')) {
+    /**
+     * URL for a page script. Sources live in app/Views/<module>/script/<name>.js.
+     * Production serves the obfuscated build from public/assets/js/app/.
+     * Development serves the readable source via AppJsController.
+     */
     function js_app_url(string $name): string
     {
-        $min = ENVIRONMENT === 'production' ? '.min' : '';
-        return asset_url("js/app/{$name}{$min}.js");
+        if (ENVIRONMENT === 'production') {
+            return asset_url("js/app/{$name}.js");
+        }
+        return base_url("app-js/{$name}.js");
     }
 }

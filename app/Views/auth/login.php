@@ -119,5 +119,5 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="<?= js_app_url('login') ?>"></script>
+<script src="<?= js_app_url('auth') ?>"></script>
 <?= $this->endSection() ?>

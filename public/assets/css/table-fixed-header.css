@@ -15,17 +15,3 @@ thead {
 tbody {
   background-color: #fcfcfc;
 }
-
-#mynav {
-  top: 0;
-  position: fixed;
-  left: 0;
-  right: 0;
-  margin: 0 auto;
-  z-index: 1030;
-  height:40px;
-  color:#fff;
-  background-color:#666;
-  text-align: center;
-}
-body { padding-top:60px; }
