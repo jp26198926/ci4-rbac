@@ -1,9 +1,10 @@
 (() => {
     'use strict';
 
-    const { BASE_URL, api, notify, disableBtn, enableBtn } = window.App;
+    const { BASE_URL, api, notify, disableBtn, enableBtn, initChosen } = window.App;
 
     $(() => {
+        initChosen();
         $('#form_settings').on('submit', async (e) => {
             e.preventDefault();
             const form = e.target;

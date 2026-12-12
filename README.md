@@ -673,5 +673,6 @@ Role ID 1 (Administrator) bypasses all checks automatically.
 - **Obfuscated in production** — `node build-js.js` writes obfuscated output to `public/assets/js/app/`. `js_app_url()` serves that build in production, and the readable source via `AppJsController` in development.
 - **DB audit pattern** — every entity table has `created_by/updated_by/deleted_by` + `created_at/updated_at/deleted_at` (`DATETIME`) + `deleted_reason` + `status_id` → `<table>_statuses`
 - **Soft delete + Activate** — delete requires a reason modal; inactive rows stay listed and can be activated
+- **Chosen selects** — every `<select class="form-control">` is initialized with Chosen via `window.App.initChosen()` (core.js). After setting values or resetting a form, call `initChosen(modal)` or `trigger('chosen:updated')`.
 - **Secrets masked** — password/API key fields show placeholder, never echo plaintext
 - **Ace Admin** — Bootstrap 3 + jQuery 2.1.4 + FontAwesome 4.5 layout

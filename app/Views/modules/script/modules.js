@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const { BASE_URL, api, can, escapeHtml, notify, disableBtn, enableBtn, showModalError, hideModalError } = window.App;
+    const { BASE_URL, api, can, escapeHtml, notify, disableBtn, enableBtn, showModalError, hideModalError, initChosen } = window.App;
 
     let table = null;
 
@@ -219,6 +219,7 @@
 
     const handleNew = () => {
         $('#form_new')[0].reset();
+        initChosen('#modal_new');
         hideModalError('#modal_new');
         $('#modal_new').modal('show');
     };
@@ -257,6 +258,7 @@
             $('#txt_modify_name').val(d.name);
             $('#txt_modify_description').val(d.description);
             $('#txt_modify_parent_id').val(d.parent_id);
+            initChosen('#modal_modify');
             hideModalError('#modal_modify');
             $('#modal_modify').modal('show');
         } catch (err) {

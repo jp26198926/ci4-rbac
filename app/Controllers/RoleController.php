@@ -30,7 +30,10 @@ class RoleController extends BaseController
     {
         $model = new RoleModel();
         $q     = $this->request->getGet('search') ?? '';
-        return $this->respondOk($model->search($q));
+        $filters = [
+            'name' => (string) $this->request->getGet('name'),
+        ];
+        return $this->respondOk($model->search($q, $filters));
     }
 
     public function create()
@@ -99,5 +102,45 @@ class RoleController extends BaseController
         if (!$model->find($id)) return $this->respondError('Error: Record not found.');
         $model->delete($id);
         return $this->respondOk(null, 'Successfully Deleted!');
+    }
+
+    public function delete($id)
+    {
+        if (!can('delete', $this->moduleSlug)) return $this->denyAccess();
+        $model = new RoleModel();
+        $row = $model->withDeleted()->find($id);
+        if (!$row) return $this->respondError('Error: Record not found.');
+        $reason = trim((string) $this->request->getPost('reason'));
+        if ($reason === '') return $this->respondError('Error: Please enter a reason.');
+        $childCount = (new RolePermissionModel())->where('role_id', $id)->countAllResults();
+        if ($childCount > 0) return $this->respondError('Error: Cannot delete, role permission(s) exist.');
+        $now = date('Y-m-d H:i:s');
+        $model->withDeleted()->builder()->where('id', $id)->update([
+            'status_id'       => 1,
+            'deleted_reason'  => $reason,
+            'deleted_at'      => $now,
+            'deleted_by'      => audit_user_id(),
+            'updated_by'      => audit_user_id(),
+            'updated_at'      => $now,
+        ]);
+        return $this->respondOk(null, 'Successfully Deleted!');
+    }
+
+    public function activate($id)
+    {
+        if (!can('modify', $this->moduleSlug)) return $this->denyAccess();
+        $model = new RoleModel();
+        $row = $model->withDeleted()->find($id);
+        if (!$row) return $this->respondError('Error: Record not found.');
+        $now = date('Y-m-d H:i:s');
+        $model->withDeleted()->builder()->where('id', $id)->update([
+            'status_id'       => 2,
+            'deleted_reason'  => null,
+            'deleted_at'      => null,
+            'deleted_by'      => 0,
+            'updated_by'      => audit_user_id(),
+            'updated_at'      => $now,
+        ]);
+        return $this->respondOk(null, 'Successfully Activated!');
     }
 }

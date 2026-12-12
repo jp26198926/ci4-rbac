@@ -46,6 +46,8 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('permissions', 'PermissionController::create');
     $routes->get('permissions/(:num)', 'PermissionController::read/$1');
     $routes->post('permissions/(:num)', 'PermissionController::update/$1');
+    $routes->post('permissions/delete/(:num)', 'PermissionController::delete/$1');
+    $routes->post('permissions/activate/(:num)', 'PermissionController::activate/$1');
 
     // Roles
     $routes->get('roles', 'RoleController::index');
@@ -56,6 +58,8 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->get('roles/(:num)/permissions', 'RoleController::permissions/$1');
     $routes->post('roles/permissions', 'RoleController::addPermission');
     $routes->post('roles/permissions/delete/(:num)', 'RoleController::deletePermission/$1');
+    $routes->post('roles/delete/(:num)', 'RoleController::delete/$1');
+    $routes->post('roles/activate/(:num)', 'RoleController::activate/$1');
 
     // Users
     $routes->get('users', 'UserController::index');

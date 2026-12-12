@@ -16,19 +16,19 @@ const OUT_DIR = path.join(__dirname, 'public', 'assets', 'js', 'app');
 
 const OBFUSCATE_OPTIONS = {
     compact: true,
-    controlFlowFlattening: true,
-    controlFlowFlatteningThreshold: 0.75,
-    deadCodeInjection: true,
-    deadCodeInjectionThreshold: 0.4,
+    // NOTE: selfDefending / controlFlowFlattening / deadCodeInjection break jQuery 2 ready
+    // ("Invalid array length"). Keep string + identifier obfuscation only.
+    controlFlowFlattening: false,
+    deadCodeInjection: false,
     identifierNamesGenerator: 'hexadecimal',
     renameGlobals: false,
-    selfDefending: true,
+    selfDefending: false,
     splitStrings: true,
     splitStringsChunkLength: 8,
     stringArray: true,
     stringArrayEncoding: ['base64'],
     stringArrayThreshold: 0.75,
-    transformObjectKeys: true,
+    transformObjectKeys: false,
     unicodeEscapeSequence: false,
 };
 

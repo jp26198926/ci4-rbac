@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const { BASE_URL, can, escapeHtml, api, notify, createDataTable, disableBtn, enableBtn } = window.App;
+    const { BASE_URL, can, escapeHtml, api, notify, createDataTable, disableBtn, enableBtn, initChosen } = window.App;
 
     let table;
     let sigPadNew = null;
@@ -82,6 +82,7 @@
             $('#modify_email').val(res.data.email);
             $('#modify_position').val(res.data.position);
             $('#modify_role_id').val(res.data.role_id);
+            initChosen('#modal_modify');
             $('#modify_signature_data').val(res.data.signature_data || '');
             $('#modal_modify').modal('show');
         } catch {

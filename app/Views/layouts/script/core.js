@@ -100,6 +100,20 @@
     /* ── Permission check ───────────────────────────────────────── */
     const can = (perm) => PERMS[perm] === true || PERMS[perm] === 1;
 
+    /* ── Chosen select (all modules) ────────────────────────────── */
+    const initChosen = (root) => {
+        // jQuery ready() passes jQuery itself as the first arg — ignore it
+        const $scope = (root && root.nodeType) ? $(root) : $(document);
+        $scope.find('select.form-control').each(function () {
+            const $el = $(this);
+            if ($el.data('chosen')) {
+                $el.trigger('chosen:updated');
+            } else {
+                $el.chosen({ width: '100%', allow_single_deselect: true });
+            }
+        });
+    };
+
     /* ── Expose to page scripts ─────────────────────────────────── */
     window.App = {
         BASE_URL,
@@ -113,10 +127,14 @@
         disableBtn,
         enableBtn,
         showModalError,
-        hideModalError
+        hideModalError,
+        initChosen
     };
 
     /* ── Global handlers (moved from script.php) ────────────────── */
+    $(() => initChosen());
+    $(document).on('shown.bs.modal', (e) => initChosen(e.target));
+
     $(document).on('click', '.btn-logout', (e) => {
         e.preventDefault();
         const form = document.createElement('form');

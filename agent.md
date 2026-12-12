@@ -189,7 +189,8 @@ $routes->post('parents/activate/(:num)', 'ParentController::activate/$1');
 | Tooltips | jQuery UI loads AFTER Bootstrap and hijacks `$.fn.tooltip`. `script.php` keeps Bootstrap's as `.tooltip()` (what the Ace theme + this spec expect) and stores jQuery UI's as `.uiTooltip()`. Do not reorder/remove that shim. |
 | JSZip | `buttons.html5` (Buttons 1.1.2, 2015) calls `zip.generate({type:'blob'})` = **JSZip 2.x API**. `jszip.min.js` must stay on **2.x** (2.6.1). Upgrading to 3.x silently breaks Excel export. |
 | pdfMake | The same `buttons.html5` calls `createPdf(doc).getBuffer(cb)` = **pdfMake 0.1.x API**. Keep `pdfmake.min.js` + `vfs_fonts.min.js` on **0.1.x** (0.1.66). pdfMake 0.2.x breaks it silently. |
-| Obfuscated builds | Page scripts live in `app/Views/<module>/script/<module>.js`. Run `node build-js.js` to obfuscate into `public/assets/js/app/<name>.js`. `js_app_url()` serves the public build in production and the readable source (`/app-js/<name>.js`) in development. |
+| Obfuscated builds | Page scripts live in `app/Views/<module>/script/<module>.js`. Run `node build-js.js` to obfuscate into `public/assets/js/app/<name>.js`. `js_app_url()` serves the public build in production and the readable source (`/app-js/<name>.js`) in development. **Do not enable `selfDefending` / `controlFlowFlattening` / `deadCodeInjection`** — they break jQuery 2 ready (`Invalid array length`). |
+| Chosen selects | Every `<select class="form-control">` uses Chosen (`window.App.initChosen()` in `core.js`). After `.val()` / `form.reset()`, call `initChosen(modal)` so the widget refreshes. |
 | bootbox | v4.4.0: confirm callbacks must be plain functions (no `async`). `users.js` has the `bootbox.confirm` precedent. |
 | Exports | Always set `exportOptions: { columns: [...] }` excluding the OPTION column. Include STATUS. |
 
@@ -197,9 +198,11 @@ $routes->post('parents/activate/(:num)', 'ParentController::activate/$1');
 
 1. Status table migration + seed (`<table>_statuses`: 1=INACTIVE, 2=ACTIVE) and entity migration with full audit columns + `status_id` default 2.
 2. Model: `$useSoftDeletes`, `search()` with `withDeleted()` + `status_name` join.
-3. `app/Views/<module>/index.php` — §1 structure + **STATUS** column.
+3. `app/Views/<module>/index.php` — §1 structure + **STATUS** column (same chrome as `modules/index.php`).
 4. `app/Views/<module>/modal_asearch.php`, `modal_delete.php` (required reason) + new/modify modals.
-5. `app/Views/<module>/script/<module>.js` — copy `parents.js`; status badge, delete-reason modal, Activate; `node build-js.js`.
+5. `app/Views/<module>/script/<module>.js` — copy `parents.js`/`modules.js`; status badge, delete-reason modal, Activate, Chosen on selects; `node build-js.js`.
 6. Controller: `index()`, `search()`, `create()`, `read()`, `update()`, `delete()` (reason + child guard + audit stamp), `activate()`.
 7. Routes: search/create/read/update/delete/activate as in §9.
-8. Verify: search, delete (reason) → INACTIVE + Activate → ACTIVE, exports include STATUS.
+8. Verify: search, delete (reason) → INACTIVE + Activate → ACTIVE, exports include STATUS, dropdowns are Chosen.
+
+> Reference UIs: `modules`, `permissions`, `roles` share the full list lifecycle. `parents` matches except extra ICON/ORDER columns.
