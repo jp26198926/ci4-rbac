@@ -11,7 +11,7 @@ class RolePermissionModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType = 'object';
     protected $useSoftDeletes = false;
-    protected $allowedFields = ['role_id', 'module_id', 'permission_id'];
+    protected $allowedFields = ['role_id', 'module_id', 'permission_id', 'created_by', 'updated_by', 'deleted_by', 'deleted_reason'];
     protected $useTimestamps = false;
 
     public function byRole(int $roleId)

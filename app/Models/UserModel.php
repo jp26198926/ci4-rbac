@@ -11,7 +11,10 @@ class UserModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType = 'object';
     protected $useSoftDeletes = false;
-    protected $allowedFields = ['username', 'password', 'fname', 'mname', 'lname', 'position', 'email', 'signature_data', 'role_id', 'status_id', 'created_by', 'date_created'];
+    protected $allowedFields = [
+        'username', 'password', 'fname', 'mname', 'lname', 'position', 'email', 'signature_data',
+        'role_id', 'status_id', 'created_by', 'updated_by', 'deleted_by', 'deleted_reason', 'date_created',
+    ];
     protected $useTimestamps = true;
 
     public function search(string $q = '')

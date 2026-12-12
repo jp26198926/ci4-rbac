@@ -29,6 +29,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->get('parents/(:num)', 'ParentController::read/$1');
     $routes->post('parents/(:num)', 'ParentController::update/$1');
     $routes->post('parents/delete/(:num)', 'ParentController::delete/$1');
+    $routes->post('parents/activate/(:num)', 'ParentController::activate/$1');
 
     // Modules
     $routes->get('modules', 'ModuleController::index');
@@ -36,6 +37,8 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('modules', 'ModuleController::create');
     $routes->get('modules/(:num)', 'ModuleController::read/$1');
     $routes->post('modules/(:num)', 'ModuleController::update/$1');
+    $routes->post('modules/delete/(:num)', 'ModuleController::delete/$1');
+    $routes->post('modules/activate/(:num)', 'ModuleController::activate/$1');
 
     // Permissions
     $routes->get('permissions', 'PermissionController::index');

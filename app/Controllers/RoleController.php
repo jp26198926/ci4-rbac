@@ -39,7 +39,12 @@ class RoleController extends BaseController
         $model = new RoleModel();
         $rules = ['name' => 'required|max_length[100]|is_unique[roles.name]'];
         if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
-        $model->insert(['name' => $this->request->getPost('name')]);
+        $model->insert([
+            'name'       => $this->request->getPost('name'),
+            'status_id'  => 2,
+            'created_by' => audit_user_id(),
+            'updated_by' => audit_user_id(),
+        ]);
         return $this->respondOk(null, 'Successfully Saved!');
     }
 
@@ -57,7 +62,7 @@ class RoleController extends BaseController
         $model = new RoleModel();
         $rules = ['name' => 'required|max_length[100]|is_unique[roles.name,id,' . $id . ']'];
         if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
-        $model->update($id, ['name' => $this->request->getPost('name')]);
+        $model->update($id, ['name' => $this->request->getPost('name'), 'updated_by' => audit_user_id()]);
         return $this->respondOk(null, 'Successfully Saved!');
     }
 
@@ -81,6 +86,8 @@ class RoleController extends BaseController
             'role_id'       => (int) $this->request->getPost('role_id'),
             'module_id'     => (int) $this->request->getPost('module_id'),
             'permission_id' => (int) $this->request->getPost('permission_id'),
+            'created_by'    => audit_user_id(),
+            'updated_by'    => audit_user_id(),
         ]);
         return $this->respondOk(null, 'Successfully Saved!');
     }

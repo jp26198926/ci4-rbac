@@ -48,11 +48,12 @@
                         <th>DESCRIPTION</th>
                         <th>ICON</th>
                         <th>ORDER</th>
+                        <th>STATUS</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td align="center" colspan="5">Use search button to display record</td>
+                        <td align="center" colspan="6">Use search button to display record</td>
                     </tr>
                 </tbody>
             </table>
@@ -63,6 +64,7 @@
 <?= view('parents/modal_new') ?>
 <?= view('parents/modal_modify') ?>
 <?= view('parents/modal_asearch') ?>
+<?= view('parents/modal_delete') ?>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>

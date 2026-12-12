@@ -113,17 +113,20 @@ Mirrors agl's print design (see `agl/.../report_sales/view_print.php`), corporat
 Icon-on-button, `data-id` + tooltip; one delegated handler each in the init block:
 
 ```js
-can('modify') ? `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil"
-                  title="Modify" data-toggle="tooltip"></button>` : '';
-can('delete') ? `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle"
-                  title="Delete" data-toggle="tooltip"></button>` : '';
+const isInactive = row.status_id == 1 || row.deleted_at;
+if (isInactive) {
+    can('modify') && /* btn_activate fa-check, title=Activate */;
+} else {
+    can('modify') && /* btn_edit fa-pencil */;
+    can('delete') && /* btn_delete fa-times-circle */;
+}
 ```
 
 - Edit → `GET <module>/{id}` → fill `#modal_modify` → `POST <module>/{id}`.
-- Delete → `bootbox.confirm('Are you sure…', (ok) => { … })` → `POST <module>/delete/{id}` →
-  `notify` + `loadTable()`. **The confirm callback must be a plain function** (bootbox 4 +
-  jQuery 2 `isFunction` rejects `async` callbacks — "confirm requires a callback").
-- Delete endpoints must refuse deletion when child rows exist (no FK on `modules.parent_id`).
+- Delete → open `#modal_delete` (required `#delete_reason`) → `POST <module>/delete/{id}` with `reason`.
+- Activate → `bootbox.confirm` (plain function) → `POST <module>/activate/{id}`.
+- **Delete callback must be a plain function** (bootbox 4 + jQuery 2 rejects `async`).
+- Delete endpoints must refuse when child rows exist (no FK on `modules.parent_id`).
 
 ## 6. Quick search
 
@@ -166,32 +169,37 @@ $routes->post('parents', 'ParentController::create');
 $routes->get('parents/(:num)', 'ParentController::read/$1');
 $routes->post('parents/(:num)', 'ParentController::update/$1');
 $routes->post('parents/delete/(:num)', 'ParentController::delete/$1');   // delete = POST, 3 segments
+$routes->post('parents/activate/(:num)', 'ParentController::activate/$1');
 ```
 
 - Permissions gate everything: `can('add'|'modify'|'delete', $this->moduleSlug)` server-side,
   `can('add'|'modify'|'delete')` client-side. Permission names come from the `permissions` table
   (seeded: Add, Modify, Delete, Sendback, Audit, Activate, Print, Generate, Export).
+- `delete()` requires POST `reason`; sets `status_id=1`, `deleted_reason`, `deleted_by`, `deleted_at`.
+- `activate()` (gated by `can('modify')`) sets `status_id=2` and clears `deleted_*`.
 
 ## 10. Shared infrastructure — rules & gotchas
 
 | Topic | Rule |
 |---|---|
+| DB audit pattern | Entity tables: `created_by/updated_by/deleted_by`, `created_at/updated_at/deleted_at` (**DATETIME**, not TIMESTAMP), `deleted_reason`, `status_id` → `<table>_statuses`. Stamp with `audit_user_id()`. |
+| Status tables | `parent_statuses` / `module_statuses` / … : `1=INACTIVE`, `2=ACTIVE`. (`user_statuses` is `1=ACTIVE`, `2=INACTIVE`.) Lists join `status_name` and show a STATUS badge. |
+| Soft delete + Activate | `useSoftDeletes`; search uses `withDeleted()` so inactive rows stay listed. Delete = reason modal; Activate = confirm modal. |
 | `core.js` `can()` | `data-permissions` is a **name list** (`["add","modify"]`); `core.js` normalizes it to a map. Do not change the shape without updating both. |
 | Tooltips | jQuery UI loads AFTER Bootstrap and hijacks `$.fn.tooltip`. `script.php` keeps Bootstrap's as `.tooltip()` (what the Ace theme + this spec expect) and stores jQuery UI's as `.uiTooltip()`. Do not reorder/remove that shim. |
 | JSZip | `buttons.html5` (Buttons 1.1.2, 2015) calls `zip.generate({type:'blob'})` = **JSZip 2.x API**. `jszip.min.js` must stay on **2.x** (2.6.1). Upgrading to 3.x silently breaks Excel export. |
 | pdfMake | The same `buttons.html5` calls `createPdf(doc).getBuffer(cb)` = **pdfMake 0.1.x API**. Keep `pdfmake.min.js` + `vfs_fonts.min.js` on **0.1.x** (0.1.66). pdfMake 0.2.x breaks it silently. |
 | Obfuscated builds | Page scripts live in `app/Views/<module>/script/<module>.js`. Run `node build-js.js` to obfuscate into `public/assets/js/app/<name>.js`. `js_app_url()` serves the public build in production and the readable source (`/app-js/<name>.js`) in development. |
 | bootbox | v4.4.0: confirm callbacks must be plain functions (no `async`). `users.js` has the `bootbox.confirm` precedent. |
-| Exports | Always set `exportOptions: { columns: [...] }` excluding the OPTION column. |
+| Exports | Always set `exportOptions: { columns: [...] }` excluding the OPTION column. Include STATUS. |
 
 ## 11. New-module checklist
 
-1. `app/Views/<module>/index.php` — structure of §1 (badges, search bar, Result List bar, table).
-2. `app/Views/<module>/modal_asearch.php` — filter fields + §7 conventions.
-3. `app/Views/<module>/script/<module>.js` — copy `parents.js` and re-target ids/routes/fields;
-   run `node build-js.js` to refresh `public/assets/js/app/<module>.js`.
-4. Controller: `index()`, `search()` (§9), `create()`, `read()`, `update()`, `delete()` (with child guard).
-5. Model: `search($q, $filters)`.
-6. Routes: five routes as in §9.
-7. Verify in browser: quick search, advanced search (AND), new, edit, delete (+ guard),
-   all 5 export buttons, tooltips on action buttons, no duplicate export tools after 3 searches.
+1. Status table migration + seed (`<table>_statuses`: 1=INACTIVE, 2=ACTIVE) and entity migration with full audit columns + `status_id` default 2.
+2. Model: `$useSoftDeletes`, `search()` with `withDeleted()` + `status_name` join.
+3. `app/Views/<module>/index.php` — §1 structure + **STATUS** column.
+4. `app/Views/<module>/modal_asearch.php`, `modal_delete.php` (required reason) + new/modify modals.
+5. `app/Views/<module>/script/<module>.js` — copy `parents.js`; status badge, delete-reason modal, Activate; `node build-js.js`.
+6. Controller: `index()`, `search()`, `create()`, `read()`, `update()`, `delete()` (reason + child guard + audit stamp), `activate()`.
+7. Routes: search/create/read/update/delete/activate as in §9.
+8. Verify: search, delete (reason) → INACTIVE + Activate → ACTIVE, exports include STATUS.

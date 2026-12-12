@@ -13,6 +13,7 @@ Step-by-step guide to add a new feature module to this CodeIgniter 4 RBAC projec
 | Controller class | Singular, PascalCase + `Controller` | `ProductController` |
 | View folder | Plural, snake_case | `app/Views/products/` |
 | JS module | Same as view folder | `app/Views/products/script/products.js` |
+| Status lookup table | `<table>_statuses` | `product_statuses` |
 | Module slug (URL + RBAC) | Plural, snake_case, matches URL | `products` |
 | Migration class | `Create` + Singular PascalCase | `CreateProducts` |
 | Seeder class | Singular PascalCase + `Seeder` | `ProductSeeder` |
@@ -21,6 +22,52 @@ Step-by-step guide to add a new feature module to this CodeIgniter 4 RBAC projec
 - The URL route (`/products`)
 - The `modules.name` value in the database
 - The `data-module` attribute on `<body>`
+
+---
+
+## Database Pattern (all entity tables)
+
+Every entity table uses the same audit + status + soft-delete shape. Use **`DATETIME`** (not `TIMESTAMP`) for audit timestamps.
+
+### Required columns
+
+| Column | Type | Notes |
+|---|---|---|
+| `created_at` | `DATETIME` NULL | CI4 `$useTimestamps` |
+| `updated_at` | `DATETIME` NULL | CI4 `$useTimestamps` |
+| `deleted_at` | `DATETIME` NULL | Soft delete |
+| `created_by` | `INT` UNSIGNED 0 | `audit_user_id()` |
+| `updated_by` | `INT` UNSIGNED 0 | `audit_user_id()` |
+| `deleted_by` | `INT` UNSIGNED 0 | Set on delete, cleared on activate |
+| `deleted_reason` | `TEXT` NULL | Required reason from delete modal |
+| `status_id` | `INT` UNSIGNED default `2` | FK → `<table>_statuses.id` |
+
+### Status lookup (`parent_statuses`, `module_statuses`, `product_statuses`, …)
+
+```
+id  name
+1   INACTIVE
+2   ACTIVE
+```
+
+- **`status_id = 2` (ACTIVE)** → show Edit + Delete
+- **`status_id = 1` (INACTIVE)** / soft-deleted → show Activate
+- Delete sets `status_id = 1`, `deleted_at`, `deleted_reason`, `deleted_by`
+- Activate sets `status_id = 2`, clears `deleted_at` / `deleted_reason` / `deleted_by`
+- List/search must **include** soft-deleted rows (`withDeleted()`) so Activate is reachable
+
+> `user_statuses` is the exception: `1 = ACTIVE`, `2 = INACTIVE`.
+
+### Process flow (Create → Delete → Activate)
+
+```
+CREATE   → status_id=2 (ACTIVE), created_by/updated_by = audit_user_id()
+EDIT     → updated_by = audit_user_id()
+DELETE   → modal (required reason) → status_id=1, deleted_reason, deleted_by, deleted_at
+ACTIVATE → confirm modal → status_id=2, clear deleted_* fields
+```
+
+PHP helper: `audit_user_id()` in `app/Helpers/rbac_helper.php` (session `user_id`).
 
 ---
 
@@ -58,41 +105,53 @@ app/Config/
 
 ### 1. Database Migration
 
-Create `app/Database/Migrations/2026-07-01-000010_CreateProducts.php`:
+Create **status lookup** + **entity table** migrations.
+
+**A. `CreateProductStatuses.php`** (same shape as `CreateParentStatuses` / `CreateModuleStatuses`):
 
 ```php
-<?php
-
-namespace App\Database\Migrations;
-
-use CodeIgniter\Database\Migration;
-
-class CreateProducts extends Migration
-{
-    public function up()
-    {
-        $this->forge->addField([
-            'id'          => ['type' => 'INT', 'unsigned' => true, 'auto_increment' => true],
-            'name'        => ['type' => 'VARCHAR', 'constraint' => 100],
-            'description' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
-            'price'       => ['type' => 'DECIMAL', 'constraint' => '10,2', 'default' => 0],
-            'status_id'   => ['type' => 'INT', 'unsigned' => true, 'default' => 1],
-            'created_at'  => ['type' => 'DATETIME', 'null' => true],
-            'updated_at'  => ['type' => 'DATETIME', 'null' => true],
-        ]);
-        $this->forge->addKey('id', true);
-        $this->forge->addUniqueKey('name');
-        $this->forge->createTable('products');
-    }
-
-    public function down()
-    {
-        $this->forge->dropTable('products');
-    }
-}
+$this->forge->addField([
+    'id'             => ['type' => 'INT', 'unsigned' => true, 'auto_increment' => true],
+    'name'           => ['type' => 'VARCHAR', 'constraint' => 20],
+    'created_at'     => ['type' => 'DATETIME', 'null' => true, 'default' => null],
+    'updated_at'     => ['type' => 'DATETIME', 'null' => true, 'default' => null],
+    'deleted_at'     => ['type' => 'DATETIME', 'null' => true, 'default' => null],
+    'created_by'     => ['type' => 'INT', 'unsigned' => true, 'null' => true, 'default' => 0],
+    'updated_by'     => ['type' => 'INT', 'unsigned' => true, 'null' => true, 'default' => 0],
+    'deleted_by'     => ['type' => 'INT', 'unsigned' => true, 'null' => true, 'default' => 0],
+    'deleted_reason' => ['type' => 'TEXT', 'null' => true, 'default' => null],
+]);
+$this->forge->addKey('id', true);
+$this->forge->addUniqueKey('name');
+$this->forge->createTable('product_statuses');
 ```
 
-**Migration file naming:** `YYYY-MM-DD-NNNNNN_CreateTableName.php` (sequential numbering).
+Seed `1 = INACTIVE`, `2 = ACTIVE` (copy `ParentStatusSeeder`).
+
+**B. `CreateProducts.php`** (standard entity audit block):
+
+```php
+$this->forge->addField([
+    'id'             => ['type' => 'INT', 'unsigned' => true, 'auto_increment' => true],
+    'name'           => ['type' => 'VARCHAR', 'constraint' => 100],
+    'description'    => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+    'price'          => ['type' => 'DECIMAL', 'constraint' => '10,2', 'default' => 0],
+    'status_id'      => ['type' => 'INT', 'unsigned' => true, 'default' => 2],
+    'created_at'     => ['type' => 'DATETIME', 'null' => true, 'default' => null],
+    'updated_at'     => ['type' => 'DATETIME', 'null' => true, 'default' => null],
+    'deleted_at'     => ['type' => 'DATETIME', 'null' => true, 'default' => null],
+    'created_by'     => ['type' => 'INT', 'unsigned' => true, 'null' => true, 'default' => 0],
+    'updated_by'     => ['type' => 'INT', 'unsigned' => true, 'null' => true, 'default' => 0],
+    'deleted_by'     => ['type' => 'INT', 'unsigned' => true, 'null' => true, 'default' => 0],
+    'deleted_reason' => ['type' => 'TEXT', 'null' => true, 'default' => null],
+]);
+$this->forge->addKey('id', true);
+$this->forge->addUniqueKey('name');
+$this->forge->addKey('status_id');
+$this->forge->createTable('products');
+```
+
+**Use `DATETIME`, never `TIMESTAMP`, for audit fields.**
 
 Run it:
 ```bash
@@ -176,29 +235,37 @@ class ProductModel extends Model
     protected $table         = 'products';
     protected $primaryKey    = 'id';
     protected $useAutoIncrement = true;
-    protected $returnType    = 'object';        // stdClass rows
-    protected $useSoftDeletes = false;
-    protected $allowedFields = ['name', 'description', 'price', 'status_id'];
-    protected $useTimestamps = true;            // auto created_at / updated_at
+    protected $returnType    = 'object';
+    protected $useSoftDeletes = true;
+    protected $deletedField  = 'deleted_at';
+    protected $allowedFields = [
+        'name', 'description', 'price', 'status_id', 'deleted_reason',
+        'created_by', 'updated_by', 'deleted_by',
+    ];
+    protected $useTimestamps = true;
 
-    public function search(string $q = '')
+    public function search(string $q = '', array $filters = [])
     {
-        $builder = $this->builder();
+        $builder = $this->withDeleted()->builder(); // include soft-deleted for Activate
+        $builder->select('products.*, product_statuses.name AS status_name');
+        $builder->join('product_statuses', 'product_statuses.id = products.status_id', 'left');
         if ($q !== '') {
             $builder->groupStart()
-                ->like('name', $q)
-                ->orLike('description', $q)
+                ->like('products.name', $q)
+                ->orLike('products.description', $q)
                 ->groupEnd();
         }
-        return $builder->orderBy('name')->get()->getResult();
+        return $builder->orderBy('products.name')->get()->getResult();
     }
 }
 ```
 
 **Key points:**
-- `returnType = 'object'` — all rows returned as `stdClass`
-- `useTimestamps = true` — auto-manages `created_at` / `updated_at`
-- `search()` method — called by the controller's `search()` endpoint
+- `returnType = 'object'` — stdClass rows
+- `useTimestamps = true` — auto `created_at` / `updated_at`
+- `useSoftDeletes = true` + `deleted_at`
+- `search()` uses **`withDeleted()`** and joins `<table>_statuses` → `status_name`
+- Stamp `created_by` / `updated_by` / `deleted_by` via `audit_user_id()` in the controller
 
 ---
 
@@ -550,17 +617,18 @@ Edit the source under `app/Views/<module>/script/`, then re-run the build.
 
 ## Quick Reference Checklist
 
-- [ ] Migration created + `php spark migrate`
-- [ ] Model created (`app/Models/ProductModel.php`)
-- [ ] Controller created (`app/Controllers/ProductController.php`)
-- [ ] Routes added to `app/Config/Routes.php` (inside auth group)
-- [ ] Views created (`app/Views/products/index.php` + modals)
-- [ ] JS module created (`app/Views/products/script/products.js`)
-- [ ] Module registered in `modules` table (name = URL slug)
-- [ ] Parent registered in `parents` table (if new group)
-- [ ] Permissions granted in `role_permissions` for admin role
+- [ ] Status migration + seed (`product_statuses`: 1=INACTIVE, 2=ACTIVE)
+- [ ] Entity migration with full audit columns + `status_id` default 2
+- [ ] Model (`ProductModel`) soft-delete + `withDeleted()` search + `status_name` join
+- [ ] Controller: create/update stamp `audit_user_id()`; `delete()` requires reason; `activate()` clears deleted_*
+- [ ] Routes: `products/delete/(:num)`, `products/activate/(:num)` (POST)
+- [ ] Views: `index.php` (STATUS column), `modal_new`, `modal_modify`, `modal_asearch`, `modal_delete`
+- [ ] JS: `app/Views/products/script/products.js` (status badge, delete-reason modal, activate)
 - [ ] `node build-js.js` to obfuscate into `public/assets/js/app/`
-- [ ] Test: login → sidebar shows module → search/create/edit works
+- [ ] Module registered in `modules` (name = URL slug)
+- [ ] Parent registered in `parents` (if new group)
+- [ ] Permissions granted in `role_permissions` for admin role
+- [ ] Test: create → delete (reason) → Activate → search/export
 
 ---
 
@@ -603,5 +671,7 @@ Role ID 1 (Administrator) bypasses all checks automatically.
 - **JSON response format** — `{ success: bool, message: string, data: ... }`
 - **External JS** — no inline `<script>` in views; page logic lives in `app/Views/<module>/script/<module>.js`
 - **Obfuscated in production** — `node build-js.js` writes obfuscated output to `public/assets/js/app/`. `js_app_url()` serves that build in production, and the readable source via `AppJsController` in development.
+- **DB audit pattern** — every entity table has `created_by/updated_by/deleted_by` + `created_at/updated_at/deleted_at` (`DATETIME`) + `deleted_reason` + `status_id` → `<table>_statuses`
+- **Soft delete + Activate** — delete requires a reason modal; inactive rows stay listed and can be activated
 - **Secrets masked** — password/API key fields show placeholder, never echo plaintext
 - **Ace Admin** — Bootstrap 3 + jQuery 2.1.4 + FontAwesome 4.5 layout

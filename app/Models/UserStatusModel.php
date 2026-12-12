@@ -11,6 +11,6 @@ class UserStatusModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType = 'object';
     protected $useSoftDeletes = false;
-    protected $allowedFields = ['name'];
+    protected $allowedFields = ['name', 'created_by', 'updated_by', 'deleted_by', 'deleted_reason'];
     protected $useTimestamps = false;
 }

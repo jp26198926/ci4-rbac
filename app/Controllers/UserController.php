@@ -61,7 +61,8 @@ class UserController extends BaseController
             'role_id'        => (int) $this->request->getPost('role_id'),
             'status_id'      => 1,
             'signature_data' => $this->request->getPost('signature_data'),
-            'created_by'     => $this->session->get('user_id') ?? 0,
+            'created_by'     => audit_user_id(),
+            'updated_by'     => audit_user_id(),
             'date_created'   => date('Y-m-d H:i:s'),
         ]);
         return $this->respondOk(null, 'Successfully Saved!');
@@ -99,6 +100,7 @@ class UserController extends BaseController
             'position'       => $this->request->getPost('position'),
             'role_id'        => (int) $this->request->getPost('role_id'),
             'signature_data' => $this->request->getPost('signature_data'),
+            'updated_by'     => audit_user_id(),
         ]);
         return $this->respondOk(null, 'Successfully Saved!');
     }
@@ -116,7 +118,7 @@ class UserController extends BaseController
         $id = (int) $this->request->getPost('id');
         if (!$model->find($id)) return $this->respondError('Error: Record not found.');
 
-        $model->update($id, ['status_id' => (int) $this->request->getPost('status_id')]);
+        $model->update($id, ['status_id' => (int) $this->request->getPost('status_id'), 'updated_by' => audit_user_id()]);
         return $this->respondOk(null, 'Successfully Saved!');
     }
 
@@ -136,7 +138,8 @@ class UserController extends BaseController
 
         $password = $this->request->getPost('password');
         $model->update($id, [
-            'password' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
+            'password'   => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
+            'updated_by' => audit_user_id(),
         ]);
         return $this->respondOk(null, 'Successfully Saved!');
     }

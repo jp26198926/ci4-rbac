@@ -32,7 +32,10 @@ class PermissionController extends BaseController
         $rules = ['name' => 'required|max_length[100]|is_unique[permissions.name]'];
         if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
         $model->insert([
-            'name' => $this->request->getPost('name'),
+            'name'       => $this->request->getPost('name'),
+            'status_id'  => 2,
+            'created_by' => audit_user_id(),
+            'updated_by' => audit_user_id(),
         ]);
         return $this->respondOk(null, 'Successfully Saved!');
     }
@@ -52,7 +55,8 @@ class PermissionController extends BaseController
         $rules = ['name' => 'required|max_length[100]|is_unique[permissions.name,id,' . $id . ']'];
         if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
         $model->update($id, [
-            'name' => $this->request->getPost('name'),
+            'name'       => $this->request->getPost('name'),
+            'updated_by' => audit_user_id(),
         ]);
         return $this->respondOk(null, 'Successfully Saved!');
     }

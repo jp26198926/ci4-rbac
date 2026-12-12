@@ -21,7 +21,7 @@
         </div>
         <div>
             <table id="tbl_data" class="table table-striped table-bordered table-hover">
-                <thead><tr><th>OPTION</th><th>ROLE NAME</th></tr></thead>
+                <thead><tr><th>OPTION</th><th>ROLE NAME</th><th>STATUS</th></tr></thead>
                 <tbody></tbody>
             </table>
         </div>

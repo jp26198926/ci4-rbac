@@ -65,6 +65,8 @@ class AuthController extends BaseController
             'local_ip'     => $this->request->getIPAddress(),
             'public_ip'    => $this->request->getIPAddress(),
             'computer_name' => '',
+            'created_by'   => (int) $user->id,
+            'updated_by'   => (int) $user->id,
         ]);
 
         $redirect = $this->session->get('intended_url') ?? site_url('dashboard');

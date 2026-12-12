@@ -16,9 +16,10 @@ class AppSettingModel extends Model
         'company_code', 'company_name', 'company_address', 'company_contact', 'contact_person', 'company_logo',
         'session_prefix', 'email_protocol', 'smtp_crypto', 'smtp_host', 'smtp_user', 'smtp_pass', 'smtp_port',
         'sms_api_code', 'sms_mobile_no', 'sms_email', 'sms_name',
-        'timezone', 'timer_countdown', 'gst_percent', 'currency_id', 'updated_by', 'dt_updated',
+        'timezone', 'timer_countdown', 'gst_percent', 'currency_id', 'updated_by',
+        'created_by', 'deleted_by', 'deleted_reason',
     ];
-    protected $useTimestamps = false;
+    protected $useTimestamps = true;
 
     public function getSingleton(): ?object
     {
@@ -27,8 +28,7 @@ class AppSettingModel extends Model
 
     public function saveSingleton(array $data)
     {
-        $data['updated_by'] = session()->get('user_id') ?? 0;
-        $data['dt_updated'] = date('Y-m-d H:i:s');
+        $data['updated_by'] = audit_user_id();
         return $this->where('id', 1)->set($data)->update();
     }
 }

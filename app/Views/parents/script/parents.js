@@ -95,19 +95,19 @@
             text: "<i class='fa fa-copy bigger-110 pink'></i> <span class='hidden'>Copy to clipboard</span>",
             className: 'btn btn-white btn-primary btn-bold',
             title: 'Copy',
-            exportOptions: { columns: [1, 2, 3, 4] }
+            exportOptions: { columns: [1, 2, 3, 4, 5] }
         },
         {
             extend: 'csv',
             text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to CSV</span>",
             className: 'btn btn-white btn-primary btn-bold',
-            exportOptions: { columns: [1, 2, 3, 4] }
+            exportOptions: { columns: [1, 2, 3, 4, 5] }
         },
         {
             extend: 'excel',
             text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to Excel</span>",
             className: 'btn btn-white btn-primary btn-bold',
-            exportOptions: { columns: [1, 2, 3, 4] }
+            exportOptions: { columns: [1, 2, 3, 4, 5] }
         },
         {
             extend: 'pdf',
@@ -115,7 +115,7 @@
             className: 'btn btn-white btn-primary btn-bold',
             title: 'Parent Module',
             filename: 'Parent Module',
-            exportOptions: { columns: [1, 2, 3, 4] },
+            exportOptions: { columns: [1, 2, 3, 4, 5] },
             customize: customizePdf
         },
         {
@@ -124,7 +124,7 @@
             className: 'btn btn-white btn-primary btn-bold',
             autoPrint: false,
             message: 'This print was produced using the Print button for DataTables',
-            exportOptions: { columns: [1, 2, 3, 4] }
+            exportOptions: { columns: [1, 2, 3, 4, 5] }
         }
     ];
 
@@ -136,6 +136,7 @@
             bAutoWidth: false,
             aoColumns: [
                 { bSortable: false, className: 'text-center' },
+                null,
                 null,
                 null,
                 null,
@@ -181,14 +182,27 @@
         loadTable(params);
     };
 
+    const statusBadge = (name) => {
+        const label = escapeHtml(name || '');
+        const active = String(label).toUpperCase() === 'ACTIVE';
+        return `<span class="label label-${active ? 'success' : 'default'}">${label}</span>`;
+    };
+
     const populateTable = (data) => {
         const dataSet = data.map((row) => {
             let option = '';
-            if (can('modify')) {
-                option += `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil" title="Modify" data-toggle="tooltip"></button> `;
-            }
-            if (can('delete')) {
-                option += `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle" title="Delete" data-toggle="tooltip"></button>`;
+            const isInactive = row.status_id == 1 || row.deleted_at;
+            if (isInactive) {
+                if (can('modify')) {
+                    option += `<button data-id="${row.id}" class="btn_activate btn btn-xs btn-success fa fa-check" title="Activate" data-toggle="tooltip"></button>`;
+                }
+            } else {
+                if (can('modify')) {
+                    option += `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil" title="Modify" data-toggle="tooltip"></button> `;
+                }
+                if (can('delete')) {
+                    option += `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle" title="Delete" data-toggle="tooltip"></button>`;
+                }
             }
             const icon = escapeHtml(row.icon);
             return [
@@ -196,7 +210,8 @@
                 escapeHtml(row.name),
                 escapeHtml(row.description),
                 `<i class="fa ${icon}"></i> ${icon}`,
-                row.sort_order
+                row.sort_order,
+                statusBadge(row.status_name)
             ];
         });
 
@@ -275,11 +290,45 @@
         }
     };
 
-    const handleDelete = (id) => {
+    const handleDelete = (id, name) => {
+        $('#delete_id').val(id);
+        $('#delete_name').text(name);
+        $('#delete_reason').val('');
+        hideModalError('#modal_delete');
+        $('#modal_delete').modal('show');
+    };
+
+    const handleDeleteConfirm = async () => {
+        const id = $('#delete_id').val();
+        const reason = $('#delete_reason').val().trim();
+        if (!reason) {
+            showModalError('#modal_delete', 'Error: Please enter a reason.');
+            return;
+        }
+        const $btn = $('#btn_delete_confirm');
+        disableBtn($btn);
+        hideModalError('#modal_delete');
+        try {
+            const res = await api.post(`${BASE_URL}/parents/delete/${id}`, { reason });
+            enableBtn($btn);
+            if (res.success) {
+                $('#modal_delete').modal('hide');
+                notify('success', res.message);
+                loadTable();
+            } else {
+                showModalError('#modal_delete', res.message);
+            }
+        } catch (err) {
+            enableBtn($btn);
+            bootbox.alert('Error: Critical Error Encountered!');
+        }
+    };
+
+    const handleActivate = (id) => {
         // NB: callback must stay a plain function — bootbox 4 + jQuery 2 rejects async ones
-        bootbox.confirm('Are you sure you want to delete this parent module?', (confirmed) => {
+        bootbox.confirm('Are you sure you want to activate this parent module?', (confirmed) => {
             if (!confirmed) return;
-            api.post(`${BASE_URL}/parents/delete/${id}`)
+            api.post(`${BASE_URL}/parents/activate/${id}`)
                 .then((res) => {
                     if (res.success) {
                         notify('success', res.message);
@@ -326,7 +375,11 @@
             handleEdit($(this).data('id'));
         });
         $(document).on('click', '.btn_delete', function () {
-            handleDelete($(this).data('id'));
+            handleDelete($(this).data('id'), $(this).closest('tr').find('td').eq(1).text());
+        });
+        $('#btn_delete_confirm').on('click', handleDeleteConfirm);
+        $(document).on('click', '.btn_activate', function () {
+            handleActivate($(this).data('id'));
         });
         $('.btn_save_modify').on('click', handleSaveModify);
     });

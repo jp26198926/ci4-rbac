@@ -28,6 +28,7 @@
                     <tr>
                         <th>OPTION</th>
                         <th>PERMISSION</th>
+                        <th>STATUS</th>
                     </tr>
                 </thead>
                 <tbody></tbody>

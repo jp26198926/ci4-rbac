@@ -18,6 +18,12 @@
         }
     };
 
+    const statusBadge = (name) => {
+        const label = escapeHtml(name || '');
+        const active = String(label).toUpperCase() === 'ACTIVE';
+        return `<span class="label label-${active ? 'success' : 'default'}">${label}</span>`;
+    };
+
     const populateTable = (data) => {
         if (table) table.destroy();
 
@@ -29,6 +35,7 @@
                 <tr>
                     <td class="center">${editBtn}</td>
                     <td>${escapeHtml(row.name)}</td>
+                    <td>${statusBadge(row.status_name)}</td>
                 </tr>`;
         }).join('');
 

@@ -28,6 +28,13 @@ if (!function_exists('current_role_id')) {
     }
 }
 
+if (!function_exists('audit_user_id')) {
+    function audit_user_id(): int
+    {
+        return (int) (session()->get('user_id') ?? 0);
+    }
+}
+
 if (!function_exists('module_permission')) {
     function module_permission(string $perm, array $list): bool
     {
