@@ -60,6 +60,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('roles/permissions/delete/(:num)', 'RoleController::deletePermission/$1');
     $routes->post('roles/delete/(:num)', 'RoleController::delete/$1');
     $routes->post('roles/activate/(:num)', 'RoleController::activate/$1');
+    $routes->post('roles/clone/(:num)', 'RoleController::clone/$1');
 
     // Users
     $routes->get('users', 'UserController::index');

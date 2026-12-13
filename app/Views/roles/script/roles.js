@@ -189,6 +189,9 @@
                     option += `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil" title="Modify" data-toggle="tooltip"></button> `;
                 }
                 option += `<button data-id="${row.id}" data-name="${escapeHtml(row.name)}" class="btn-perm btn btn-xs btn-warning fa fa-key" title="Permissions" data-toggle="tooltip"></button> `;
+                if (can('add')) {
+                    option += `<button data-id="${row.id}" data-name="${escapeHtml(row.name)}" class="btn_clone btn btn-xs btn-purple fa fa-clone" title="Clone" data-toggle="tooltip"></button> `;
+                }
                 if (can('delete')) {
                     option += `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle" title="Delete" data-toggle="tooltip"></button>`;
                 }
@@ -258,6 +261,42 @@
         } catch {
             enableBtn($btn);
             notify('error', 'Error: Critical Error Encountered!');
+        }
+    };
+
+    const handleClone = (id, name) => {
+        $('#clone_id').val(id);
+        $('#clone_source_name').text(name);
+        $('#clone_name').val('');
+        hideModalError('#modal_clone');
+        $('#modal_clone').modal('show');
+    };
+
+    const handleCloneConfirm = async () => {
+        const id = $('#clone_id').val();
+        const name = $('#clone_name').val().trim();
+        if (!name) {
+            showModalError('#modal_clone', 'Error: Please enter a new role name.');
+            return;
+        }
+        const $btn = $('#btn_clone_confirm');
+        disableBtn($btn);
+        hideModalError('#modal_clone');
+        try {
+            const body = new URLSearchParams();
+            body.set('name', name);
+            const res = await api.post(`${BASE_URL}/roles/clone/${id}`, body);
+            enableBtn($btn);
+            if (res.success) {
+                $('#modal_clone').modal('hide');
+                notify('success', res.message);
+                loadTable();
+            } else {
+                showModalError('#modal_clone', res.message);
+            }
+        } catch {
+            enableBtn($btn);
+            showModalError('#modal_clone', 'Error: Critical Error Encountered!');
         }
     };
 
@@ -445,6 +484,10 @@
             });
         }
 
+        $(document).on('click', '.btn_clone', function () {
+            handleClone($(this).data('id'), $(this).data('name'));
+        });
+        $('#btn_clone_confirm').on('click', handleCloneConfirm);
         $(document).on('click', '.btn_delete', function () {
             handleDelete($(this).data('id'), $(this).closest('tr').find('td').eq(1).text());
         });

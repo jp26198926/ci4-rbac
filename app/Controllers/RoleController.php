@@ -51,6 +51,43 @@ class RoleController extends BaseController
         return $this->respondOk(null, 'Successfully Saved!');
     }
 
+    public function clone($id)
+    {
+        if (!can('add', $this->moduleSlug)) return $this->denyAccess();
+        $model = new RoleModel();
+        $source = $model->withDeleted()->find($id);
+        if (!$source) return $this->respondError('Error: Record not found.');
+
+        $rules = ['name' => 'required|max_length[100]|is_unique[roles.name]'];
+        if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
+
+        $name = $this->request->getPost('name');
+        $newId = $model->insert([
+            'name'       => $name,
+            'status_id'  => 2,
+            'created_by' => audit_user_id(),
+            'updated_by' => audit_user_id(),
+        ], true);
+
+        $permModel = new RolePermissionModel();
+        $perms = $permModel->where('role_id', (int) $id)->findAll();
+        $rows = [];
+        foreach ($perms as $p) {
+            $rows[] = [
+                'role_id'       => (int) $newId,
+                'module_id'     => (int) $p->module_id,
+                'permission_id' => (int) $p->permission_id,
+                'created_by'    => audit_user_id(),
+                'updated_by'    => audit_user_id(),
+            ];
+        }
+        if ($rows) {
+            $permModel->insertBatch($rows);
+        }
+
+        return $this->respondOk(['id' => $newId, 'name' => $name], 'Role cloned successfully!');
+    }
+
     public function read($id)
     {
         $model = new RoleModel();

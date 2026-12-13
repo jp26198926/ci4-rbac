@@ -63,6 +63,7 @@
 <?= view('roles/modal_permission') ?>
 <?= view('roles/modal_asearch') ?>
 <?= view('roles/modal_delete') ?>
+<?= view('roles/modal_clone') ?>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
