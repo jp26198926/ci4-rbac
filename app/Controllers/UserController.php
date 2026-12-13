@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\UserModel;
 use App\Models\RoleModel;
 use App\Models\UserStatusModel;
+use App\Models\DepartmentModel;
 
 class UserController extends BaseController
 {
@@ -12,8 +13,9 @@ class UserController extends BaseController
 
     public function index()
     {
-        $roleModel       = new RoleModel();
-        $userStatusModel = new UserStatusModel();
+        $roleModel        = new RoleModel();
+        $userStatusModel  = new UserStatusModel();
+        $departmentModel  = new DepartmentModel();
 
         return $this->renderPage('users/index', [
             'page_name'         => 'User',
@@ -21,6 +23,7 @@ class UserController extends BaseController
             'module'            => $this->moduleSlug,
             'module_permission' => $this->session->get('module_permission')[$this->moduleSlug] ?? [],
             'all_roles'         => $roleModel->search(''),
+            'all_departments'   => $departmentModel->search(''),
             'all_statuses'      => $userStatusModel->orderBy('id')->findAll(),
         ]);
     }
@@ -30,11 +33,12 @@ class UserController extends BaseController
         $model = new UserModel();
         $q     = $this->request->getGet('search') ?? '';
         $filters = [
-            'username' => (string) $this->request->getGet('username'),
-            'fname'    => (string) $this->request->getGet('fname'),
-            'lname'    => (string) $this->request->getGet('lname'),
-            'email'    => (string) $this->request->getGet('email'),
-            'role'     => (string) $this->request->getGet('role'),
+            'username'   => (string) $this->request->getGet('username'),
+            'fname'      => (string) $this->request->getGet('fname'),
+            'lname'      => (string) $this->request->getGet('lname'),
+            'email'      => (string) $this->request->getGet('email'),
+            'role'       => (string) $this->request->getGet('role'),
+            'department' => (string) $this->request->getGet('department'),
         ];
         return $this->respondOk($model->search($q, $filters));
     }
@@ -51,7 +55,7 @@ class UserController extends BaseController
             'mname'      => 'permit_empty|max_length[50]',
             'lname'      => 'required|max_length[50]',
             'email'      => 'permit_empty|valid_email|max_length[100]',
-            'position'   => 'permit_empty|max_length[50]',
+            'department_id' => 'permit_empty|integer',
             'role_id'    => 'required|integer',
         ];
         if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
@@ -64,7 +68,9 @@ class UserController extends BaseController
             'mname'          => $this->request->getPost('mname') ?? '',
             'lname'          => $this->request->getPost('lname'),
             'email'          => $this->request->getPost('email'),
-            'position'       => $this->request->getPost('position'),
+            'department_id'  => $this->request->getPost('department_id') !== null && $this->request->getPost('department_id') !== ''
+                ? (int) $this->request->getPost('department_id')
+                : null,
             'role_id'        => (int) $this->request->getPost('role_id'),
             'status_id'      => 1,
             'signature_data' => $this->request->getPost('signature_data'),
@@ -93,7 +99,7 @@ class UserController extends BaseController
             'mname'    => 'permit_empty|max_length[50]',
             'lname'    => 'required|max_length[50]',
             'email'    => 'permit_empty|valid_email|max_length[100]',
-            'position' => 'permit_empty|max_length[50]',
+            'department_id' => 'permit_empty|integer',
             'role_id'  => 'required|integer',
         ];
         if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
@@ -104,7 +110,9 @@ class UserController extends BaseController
             'mname'          => $this->request->getPost('mname') ?? '',
             'lname'          => $this->request->getPost('lname'),
             'email'          => $this->request->getPost('email'),
-            'position'       => $this->request->getPost('position'),
+            'department_id'  => $this->request->getPost('department_id') !== null && $this->request->getPost('department_id') !== ''
+                ? (int) $this->request->getPost('department_id')
+                : null,
             'role_id'        => (int) $this->request->getPost('role_id'),
             'signature_data' => $this->request->getPost('signature_data'),
             'updated_by'     => audit_user_id(),

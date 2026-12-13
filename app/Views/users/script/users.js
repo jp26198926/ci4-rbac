@@ -20,7 +20,7 @@
         doc.styles.tableBodyEven = { fontSize: 8.5 };
 
         if (tableNode.table && tableNode.table.body) {
-            tableNode.table.widths = ['18%', '27%', '20%', '20%', '15%'];
+            tableNode.table.widths = ['15%', '22%', '16%', '18%', '14%', '15%'];
             tableNode.layout = {
                 hLineWidth: (i, node) => (i === 0 || i === 1 || i === node.table.body.length ? 1 : 0.5),
                 vLineWidth: () => 0.5,
@@ -92,19 +92,19 @@
             text: "<i class='fa fa-copy bigger-110 pink'></i> <span class='hidden'>Copy to clipboard</span>",
             className: 'btn btn-white btn-primary btn-bold',
             title: 'Copy',
-            exportOptions: { columns: [1, 2, 3, 4, 5] }
+            exportOptions: { columns: [1, 2, 3, 4, 5, 6] }
         },
         {
             extend: 'csv',
             text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to CSV</span>",
             className: 'btn btn-white btn-primary btn-bold',
-            exportOptions: { columns: [1, 2, 3, 4, 5] }
+            exportOptions: { columns: [1, 2, 3, 4, 5, 6] }
         },
         {
             extend: 'excel',
             text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to Excel</span>",
             className: 'btn btn-white btn-primary btn-bold',
-            exportOptions: { columns: [1, 2, 3, 4, 5] }
+            exportOptions: { columns: [1, 2, 3, 4, 5, 6] }
         },
         {
             extend: 'pdf',
@@ -112,7 +112,7 @@
             className: 'btn btn-white btn-primary btn-bold',
             title: 'User',
             filename: 'User',
-            exportOptions: { columns: [1, 2, 3, 4, 5] },
+            exportOptions: { columns: [1, 2, 3, 4, 5, 6] },
             customize: customizePdf
         },
         {
@@ -121,7 +121,7 @@
             className: 'btn btn-white btn-primary btn-bold',
             autoPrint: false,
             message: 'This print was produced using the Print button for DataTables',
-            exportOptions: { columns: [1, 2, 3, 4, 5] }
+            exportOptions: { columns: [1, 2, 3, 4, 5, 6] }
         }
     ];
 
@@ -133,6 +133,7 @@
             bAutoWidth: false,
             aoColumns: [
                 { bSortable: false, className: 'text-center' },
+                null,
                 null,
                 null,
                 null,
@@ -181,6 +182,8 @@
         if (fname) params.fname = fname;
         if (lname) params.lname = lname;
         if (email) params.email = email;
+        const department = $('#department_asearch').val();
+        if (department) params.department = department;
         if (role) params.role = role;
         loadTable(params);
     };
@@ -215,6 +218,7 @@
                 escapeHtml(row.username),
                 escapeHtml(fullName),
                 escapeHtml(row.email),
+                escapeHtml(row.department_name),
                 escapeHtml(row.role_name),
                 statusBadge(row.status_name)
             ];
@@ -225,10 +229,93 @@
         reloadTable(dataSet);
     };
 
-    const initSignaturePad = (canvasSelector) => {
-        const canvas = document.querySelector(canvasSelector);
-        if (!canvas || typeof SignaturePad === 'undefined') return null;
-        return new SignaturePad(canvas);
+    const sizeSignatureCanvas = (wrapper, canvas) => {
+        const displayWidth = wrapper.clientWidth || canvas.clientWidth || 400;
+        const displayHeight = wrapper.clientHeight || 120;
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+
+        canvas.width = Math.floor(displayWidth * ratio);
+        canvas.height = Math.floor(displayHeight * ratio);
+        canvas.style.width = displayWidth + 'px';
+        canvas.style.height = displayHeight + 'px';
+
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(ratio, ratio);
+        }
+        return { displayWidth, displayHeight };
+    };
+
+    const initSignaturePad = (wrapperSelector) => {
+        const wrapper = document.querySelector(wrapperSelector);
+        const canvas = wrapper ? wrapper.querySelector('canvas') : null;
+        if (!wrapper || !canvas || typeof SignaturePad === 'undefined') return null;
+
+        sizeSignatureCanvas(wrapper, canvas);
+        const pad = new SignaturePad(canvas);
+        wrapper._sigPad = pad;
+        return pad;
+    };
+
+    const bindSignatureResize = (wrapperSelector) => {
+        const wrapper = document.querySelector(wrapperSelector);
+        if (!wrapper || wrapper._resizeBound) return;
+        wrapper._resizeBound = true;
+
+        const handle = wrapper.querySelector('.signature-pad-resize');
+        if (!handle) return;
+
+        const startResize = (e) => {
+            e.preventDefault();
+            const touch = e.touches ? e.touches[0] : e;
+            const startX = touch.clientX;
+            const startY = touch.clientY;
+            const startW = wrapper.clientWidth;
+            const startH = wrapper.clientHeight;
+            const parentW = wrapper.parentElement ? wrapper.parentElement.clientWidth : startW;
+
+            const onMove = (ev) => {
+                const t = ev.touches ? ev.touches[0] : ev;
+                const w = Math.min(Math.max(startW + (t.clientX - startX), 200), parentW);
+                const h = Math.min(Math.max(startH + (t.clientY - startY), 80), 280);
+                wrapper.style.width = w + 'px';
+                wrapper.style.height = h + 'px';
+            };
+
+            const onEnd = () => {
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onEnd);
+                document.removeEventListener('touchmove', onMove);
+                document.removeEventListener('touchend', onEnd);
+
+                const pad = wrapper._sigPad;
+                const canvas = wrapper.querySelector('canvas');
+                if (!pad || !canvas) return;
+
+                const data = pad.isEmpty() ? '' : pad.toDataURL();
+                sizeSignatureCanvas(wrapper, canvas);
+                const next = new SignaturePad(canvas);
+                wrapper._sigPad = next;
+
+                if (wrapper.id === 'signature-pad-new') sigPadNew = next;
+                if (wrapper.id === 'signature-pad-modify') sigPadModify = next;
+
+                if (data) {
+                    next.fromDataURL(data);
+                } else {
+                    next.clear();
+                }
+            };
+
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onEnd);
+            document.addEventListener('touchmove', onMove, { passive: false });
+            document.addEventListener('touchend', onEnd);
+        };
+
+        handle.addEventListener('mousedown', startResize);
+        handle.addEventListener('touchstart', startResize, { passive: false });
     };
 
     const handleNew = () => {
@@ -271,7 +358,7 @@
             $('#modify_mname').val(res.data.mname);
             $('#modify_lname').val(res.data.lname);
             $('#modify_email').val(res.data.email);
-            $('#modify_position').val(res.data.position);
+            $('#modify_department_id').val(res.data.department_id || '');
             $('#modify_role_id').val(res.data.role_id);
             initChosen('#modal_modify');
             $('#modify_signature_data').val(res.data.signature_data || '');
@@ -404,10 +491,45 @@
         });
 
         $('#modal_new').on('shown.bs.modal', () => {
-            if (!sigPadNew) sigPadNew = initSignaturePad('#signature-pad-new canvas');
+            if (!sigPadNew) sigPadNew = initSignaturePad('#signature-pad-new');
+            bindSignatureResize('#signature-pad-new');
         });
         $('#modal_modify').on('shown.bs.modal', () => {
-            if (!sigPadModify) sigPadModify = initSignaturePad('#signature-pad-modify canvas');
+            if (!sigPadModify) sigPadModify = initSignaturePad('#signature-pad-modify');
+            bindSignatureResize('#signature-pad-modify');
+            const data = $('#modify_signature_data').val();
+            if (sigPadModify && data) {
+                sigPadModify.clear();
+                sigPadModify.fromDataURL(data);
+            }
+        });
+
+        const loadSignatureUpload = (file, sigPad, hiddenSelector) => {
+            if (!file || !sigPad) return;
+            if (file.size > 2 * 1024 * 1024) {
+                notify('error', 'Error: Signature image must be 2MB or smaller.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                sigPad.clear();
+                sigPad.fromDataURL(e.target.result);
+                $(hiddenSelector).val(sigPad.toDataURL());
+            };
+            reader.onerror = () => notify('error', 'Error: Could not read the image.');
+            reader.readAsDataURL(file);
+        };
+
+        $('.btn-upload-sig-new').on('click', () => $('#new_signature_upload').trigger('click'));
+        $('.btn-upload-sig-modify').on('click', () => $('#modify_signature_upload').trigger('click'));
+
+        $('#new_signature_upload').on('change', function () {
+            loadSignatureUpload(this.files[0], sigPadNew, '#new_signature_data');
+            this.value = '';
+        });
+        $('#modify_signature_upload').on('change', function () {
+            loadSignatureUpload(this.files[0], sigPadModify, '#modify_signature_data');
+            this.value = '';
         });
 
         $('.btn-clear-sig-new').on('click', () => {

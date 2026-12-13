@@ -27,6 +27,10 @@
                         <input type="text" class="form-control" name="email" id="email_asearch" />
                     </div>
                     <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" class="form-control" name="department" id="department_asearch" />
+                    </div>
+                    <div class="form-group">
                         <label>Role</label>
                         <input type="text" class="form-control" name="role" id="role_asearch" />
                     </div>

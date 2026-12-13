@@ -49,8 +49,13 @@
                     <div class="row">
                         <div class="col-sm-6">
                             <div class="form-group">
-                                <label for="modify_position">Position</label>
-                                <input type="text" class="form-control" id="modify_position" name="position" maxlength="50" placeholder="Enter position" />
+                                <label for="modify_department_id">Department</label>
+                                <select class="form-control" id="modify_department_id" name="department_id">
+                                    <option value="">-- Select Department --</option>
+                                    <?php foreach (($all_departments ?? []) as $d): ?>
+                                    <option value="<?= (int) $d->id ?>"><?= esc($d->name) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
                             </div>
                         </div>
                         <div class="col-sm-6">
@@ -66,15 +71,22 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="modify_signature_data">Signature</label>
-                        <textarea class="form-control" id="modify_signature_data" name="signature_data" rows="3" placeholder="Signature (optional)"></textarea>
-                        <p class="help-block">Draw signature pad below or paste data URL.</p>
-                        <div id="signature-pad-modify" style="border:1px solid #ccc; background:#fff;">
-                            <canvas width="400" height="120" style="width:100%; height:120px;"></canvas>
+                        <label>Signature</label>
+                        <input type="hidden" id="modify_signature_data" name="signature_data" />
+                        <div id="signature-pad-modify" class="signature-pad-wrap" style="position:relative; border:1px solid #ccc; background:#fff; width:100%; height:120px; min-width:200px; min-height:80px; max-width:100%; overflow:hidden;">
+                            <canvas style="width:100%; height:100%; display:block;"></canvas>
+                            <div class="signature-pad-resize" title="Drag to resize"
+                                 style="position:absolute; right:0; bottom:0; width:14px; height:14px; cursor:nwse-resize; background:linear-gradient(135deg,transparent 50%,#999 50%); z-index:2;"></div>
                         </div>
-                        <button type="button" class="btn btn-xs btn-default btn-clear-sig-modify" style="margin-top:5px;">
-                            <i class="ace-icon fa fa-undo"></i> Clear Signature
-                        </button>
+                        <div style="margin-top:5px;">
+                            <input type="file" id="modify_signature_upload" accept="image/*" class="hidden" />
+                            <button type="button" class="btn btn-xs btn-default btn-upload-sig-modify">
+                                <i class="ace-icon fa fa-upload"></i> Upload
+                            </button>
+                            <button type="button" class="btn btn-xs btn-default btn-clear-sig-modify">
+                                <i class="ace-icon fa fa-undo"></i> Clear Signature
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">

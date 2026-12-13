@@ -47,13 +47,14 @@
                         <th>USERNAME</th>
                         <th>NAME</th>
                         <th>EMAIL</th>
+                        <th>DEPARTMENT</th>
                         <th>ROLE</th>
                         <th>STATUS</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td align="center" colspan="6">Use search button to display record</td>
+                        <td align="center" colspan="7">Use search button to display record</td>
                     </tr>
                 </tbody>
             </table>

@@ -15,7 +15,6 @@ class UserSeeder extends Seeder
             'fname'        => 'System',
             'mname'        => '',
             'lname'        => 'Administrator',
-            'position'     => 'Administrator',
             'email'        => 'admin@example.com',
             'role_id'      => 1,
             'status_id'    => 1,
