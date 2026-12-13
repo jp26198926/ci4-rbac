@@ -87,4 +87,6 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     // App Settings
     $routes->get('app_settings', 'AppSettingController::index');
     $routes->post('app_settings/save', 'AppSettingController::save');
+    $routes->post('app_settings/test-email', 'AppSettingController::testEmail');
+    $routes->post('app_settings/test-sms', 'AppSettingController::testSms');
 });

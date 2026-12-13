@@ -607,11 +607,22 @@ Create `app/Views/products/script/products.js`:
 
 After creating the JS file, generate the obfuscated build:
 ```bash
-node build-js.js
+npm run build
+# same as: node build-js.js
 ```
 
 This writes the obfuscated output to `public/assets/js/app/products.js` (same filename).
 Edit the source under `app/Views/<module>/script/`, then re-run the build.
+
+### npm scripts
+
+| Script | Command | Purpose |
+|---|---|---|
+| `npm run build` | `node build-js.js` | Obfuscate page scripts into `public/assets/js/app/` |
+| `npm run version:write` | `node scripts/write-version.js` | Write `writable/version.json` from the latest git tag (`vX.Y.Z`) + short commit |
+| `npm run release:prepare` | version:write + build | Tag, then run this before deploy |
+
+App Settings → **App** tab shows the version/build from `writable/version.json` and “What’s new” from the first section of `CHANGELOG.md`. Keep `CHANGELOG.md` curated; do not expose raw `git log` in production.
 
 ---
 
@@ -670,9 +681,11 @@ Role ID 1 (Administrator) bypasses all checks automatically.
 - **Hybrid controllers** — one controller serves both HTML views and JSON API via content negotiation
 - **JSON response format** — `{ success: bool, message: string, data: ... }`
 - **External JS** — no inline `<script>` in views; page logic lives in `app/Views/<module>/script/<module>.js`
-- **Obfuscated in production** — `node build-js.js` writes obfuscated output to `public/assets/js/app/`. `js_app_url()` serves that build in production, and the readable source via `AppJsController` in development.
+- **Obfuscated in production** — `npm run build` writes obfuscated output to `public/assets/js/app/`. `js_app_url()` serves that build in production, and the readable source via `AppJsController` in development.
+- **Version / changelog** — `npm run version:write` after tagging; App tab reads `writable/version.json` + `CHANGELOG.md` (never raw git history on the server).
 - **DB audit pattern** — every entity table has `created_by/updated_by/deleted_by` + `created_at/updated_at/deleted_at` (`DATETIME`) + `deleted_reason` + `status_id` → `<table>_statuses`
 - **Soft delete + Activate** — delete requires a reason modal; inactive rows stay listed and can be activated
+- **Messaging helpers** — `send_email($to, $subject, $html)` and `send_sms($to, $message)` in `app/Helpers/messaging_helper.php`. `$to` is a string or array of recipients. Uses App Settings SMTP / TextBee.
 - **Chosen selects** — every `<select class="form-control">` is initialized with Chosen via `window.App.initChosen()` (core.js). After setting values or resetting a form, call `initChosen(modal)` or `trigger('chosen:updated')`.
 - **Secrets masked** — password/API key fields show placeholder, never echo plaintext
 - **Ace Admin** — Bootstrap 3 + jQuery 2.1.4 + FontAwesome 4.5 layout

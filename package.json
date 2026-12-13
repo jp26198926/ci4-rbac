@@ -1,6 +1,8 @@
 {
   "scripts": {
-    "build": "node build-js.js"
+    "build": "node build-js.js",
+    "version:write": "node scripts/write-version.js",
+    "release:prepare": "node scripts/write-version.js && node build-js.js"
   },
   "devDependencies": {
     "javascript-obfuscator": "^4.1.1"

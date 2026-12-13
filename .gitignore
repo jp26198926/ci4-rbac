@@ -69,6 +69,8 @@ $RECYCLE.BIN/
 /writable/debugbar/*
 !/writable/debugbar/index.html
 
+/writable/version.json
+
 php_errors.log
 
 #-------------------------
