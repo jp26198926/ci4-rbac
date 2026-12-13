@@ -4,6 +4,7 @@
     const { BASE_URL, api, can, escapeHtml, notify, disableBtn, enableBtn, showModalError, hideModalError, initChosen } = window.App;
 
     let table;
+    let permsTable;
 
     const customizePdf = (doc) => {
         const info = window.EXPORT_INFO || {};
@@ -180,14 +181,14 @@
             let option = '';
             const isInactive = row.status_id == 1 || row.deleted_at;
             if (isInactive) {
-                if (can('modify')) {
+                if (can('activate')) {
                     option += `<button data-id="${row.id}" class="btn_activate btn btn-xs btn-success fa fa-check" title="Activate" data-toggle="tooltip"></button>`;
                 }
             } else {
                 if (can('modify')) {
                     option += `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil" title="Modify" data-toggle="tooltip"></button> `;
                 }
-                option += `<button data-id="${row.id}" data-name="${escapeHtml(row.name)}" class="btn-perm btn btn-xs btn-warning fa fa-key" title="Permissions" data-toggle="tooltip"></button>`;
+                option += `<button data-id="${row.id}" data-name="${escapeHtml(row.name)}" class="btn-perm btn btn-xs btn-warning fa fa-key" title="Permissions" data-toggle="tooltip"></button> `;
                 if (can('delete')) {
                     option += `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle" title="Delete" data-toggle="tooltip"></button>`;
                 }
@@ -314,15 +315,30 @@
         try {
             const res = await api.get(`${BASE_URL}/roles/${roleId}/permissions`);
             if (!res.success) { notify('error', res.message); return; }
-            let tbody = '';
-            res.data.forEach((row) => {
-                tbody += '<tr>';
-                tbody += `<td class="center"><button class="btn btn-xs btn-danger btn-del-perm" data-id="${row.id}"><i class="ace-icon fa fa-trash"></i></button></td>`;
-                tbody += `<td>${escapeHtml(row.module_name)}</td>`;
-                tbody += `<td>${escapeHtml(row.permission_name)}</td>`;
-                tbody += '</tr>';
+            const dataSet = res.data.map((row) => [
+                `<button class="btn btn-xs btn-danger btn-del-perm" data-id="${row.id}" title="Remove" data-toggle="tooltip"><i class="ace-icon fa fa-trash"></i></button>`,
+                escapeHtml(row.module_name),
+                escapeHtml(row.permission_name)
+            ]);
+
+            if (permsTable) {
+                permsTable.destroy();
+                permsTable = null;
+            }
+
+            permsTable = $('#tbl_perms').DataTable({
+                destroy: true,
+                bAutoWidth: false,
+                aoColumns: [
+                    { bSortable: false, className: 'text-center' },
+                    null,
+                    null
+                ],
+                data: dataSet,
+                aaSorting: []
             });
-            $('#tbl_perms tbody').html(tbody);
+
+            $('[data-toggle="tooltip"]').tooltip({ html: true, container: 'body' });
         } catch {
             notify('error', 'Error: Critical Error Encountered!');
         }
@@ -416,7 +432,7 @@
         });
 
         if (can('modify')) {
-            $(document).on('click', '.btn-edit', function () {
+            $(document).on('click', '.btn-edit, .btn_edit', function () {
                 handleEdit($(this).data('id'));
             });
             $('#form_modify').on('submit', handleSaveModify);

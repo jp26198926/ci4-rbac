@@ -47,7 +47,7 @@
                 </div>
 
                 <div class="table-responsive">
-                    <table id="tbl_perms" class="table table-striped table-bordered table-hover">
+                    <table id="tbl_perms" class="table table-bordered table-hover table-striped">
                         <thead>
                             <tr>
                                 <th style="width:80px;">OPTION</th>
