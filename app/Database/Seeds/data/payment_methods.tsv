@@ -1,0 +1,7 @@
+CASH	Cash	Cash payment
+CARD	Card	Credit/Debit card payment
+EWALLET	E-Wallet	Digital wallet payment
+CREDIT	CREDIT	Clients Credit account payment
+C.O.D	Cash On Delivery	
+OTHER	Other	Split / multi-tender payment
+VOUCHER	Voucher	Voucher tender line

@@ -84,6 +84,17 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('departments/delete/(:num)', 'DepartmentController::delete/$1');
     $routes->post('departments/activate/(:num)', 'DepartmentController::activate/$1');
 
+    // Setup modules (uoms, gst_types, payment_terms, payment_methods, categories)
+    foreach (['uoms' => 'Uom', 'gst_types' => 'GstType', 'payment_terms' => 'PaymentTerm', 'payment_methods' => 'PaymentMethod', 'categories' => 'Category'] as $path => $ctrl) {
+        $routes->get($path, $ctrl . 'Controller::index');
+        $routes->get($path . '/search', $ctrl . 'Controller::search');
+        $routes->post($path, $ctrl . 'Controller::create');
+        $routes->get($path . '/(:num)', $ctrl . 'Controller::read/$1');
+        $routes->post($path . '/(:num)', $ctrl . 'Controller::update/$1');
+        $routes->post($path . '/delete/(:num)', $ctrl . 'Controller::delete/$1');
+        $routes->post($path . '/activate/(:num)', $ctrl . 'Controller::activate/$1');
+    }
+
     // App Settings
     $routes->get('app_settings', 'AppSettingController::index');
     $routes->post('app_settings/save', 'AppSettingController::save');
