@@ -5,10 +5,10 @@
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">×</span>
                 </button>
-                <h4 class="modal-title">
-                    <i class="ace-icon fa fa-lock"></i> Change Password
-                    <small id="changepass_username"></small>
-                </h4>
+                <h4 class="modal-title text-warning bigger">
+                <i class="ace-icon fa fa-key"></i>
+                Change Password
+            </h4>
             </div>
             <form id="form_changepass" method="post" action="<?= base_url('users/password') ?>">
                 <div class="modal-body">

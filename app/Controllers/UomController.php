@@ -50,7 +50,7 @@ class UomController extends BaseController
         $model = new UomModel();
         $row = $model->find($id);
         if (!$row) return $this->respondError('Error: Record not found.');
-        return $this->respondOk($row);
+        return $this->respondOk(audit_names($row, 'uoms'));
     }
 
     public function update($id)

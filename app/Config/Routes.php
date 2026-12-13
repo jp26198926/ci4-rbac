@@ -107,6 +107,15 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->post($path . '/activate/(:num)', $ctrl . 'Controller::activate/$1');
     }
 
+    // Banks
+    $routes->get('banks', 'BankController::index');
+    $routes->get('banks/search', 'BankController::search');
+    $routes->post('banks', 'BankController::create');
+    $routes->get('banks/(:num)', 'BankController::read/$1');
+    $routes->post('banks/(:num)', 'BankController::update/$1');
+    $routes->post('banks/delete/(:num)', 'BankController::delete/$1');
+    $routes->post('banks/activate/(:num)', 'BankController::activate/$1');
+
     // App Settings
     $routes->get('app_settings', 'AppSettingController::index');
     $routes->post('app_settings/save', 'AppSettingController::save');

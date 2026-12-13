@@ -5,9 +5,10 @@
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">×</span>
                 </button>
-                <h4 class="modal-title">
-                    <i class="ace-icon fa fa-pencil"></i> Modify User
-                </h4>
+                <h4 class="modal-title text-warning bigger">
+                <i class="fa fa-pencil"></i>
+                Modify User
+            </h4>
             </div>
             <form id="form_modify" method="post" action="">
                 <div class="modal-body">

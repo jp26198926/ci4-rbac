@@ -5,10 +5,10 @@
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">×</span>
                 </button>
-                <h4 class="modal-title">
-                    <i class="ace-icon fa fa-key"></i> Role Permissions
-                    <small id="perm_role_name"></small>
-                </h4>
+                <h4 class="modal-title text-warning bigger">
+                <i class="ace-icon fa fa-key"></i>
+                Role Permissions
+            </h4>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="perm_role_id" />

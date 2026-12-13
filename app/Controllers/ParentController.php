@@ -52,7 +52,7 @@ class ParentController extends BaseController
         $model = new ParentModel();
         $row = $model->find($id);
         if (!$row) return $this->respondError('Error: Record not found.');
-        return $this->respondOk($row);
+        return $this->respondOk(audit_names($row, 'parents'));
     }
 
     public function update($id)

@@ -59,7 +59,7 @@ class ModuleController extends BaseController
         $model = new ModuleModel();
         $row = $model->find($id);
         if (!$row) return $this->respondError('Error: Record not found.');
-        return $this->respondOk($row);
+        return $this->respondOk(audit_names($row, 'modules'));
     }
 
     public function update($id)

@@ -69,7 +69,7 @@ class AuthController extends BaseController
             'updated_by'   => (int) $user->id,
         ]);
 
-        $redirect = $this->session->get('intended_url') ?? site_url('dashboard');
+        $redirect = $this->session->get('intended_url') ?? site_url('analytics');
         $this->session->remove('intended_url');
 
         return $this->respondOk(['redirect' => $redirect], 'Login successful');

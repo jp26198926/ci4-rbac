@@ -93,7 +93,7 @@ class RoleController extends BaseController
         $model = new RoleModel();
         $row   = $model->find($id);
         if (!$row) return $this->respondError('Error: Record not found.');
-        return $this->respondOk($row);
+        return $this->respondOk(audit_names($row, 'roles'));
     }
 
     public function update($id)

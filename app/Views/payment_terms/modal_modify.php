@@ -4,7 +4,10 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal">×</button>
-                <h4 class="modal-title">Modify Payment Term</h4>
+                <h4 class="modal-title text-warning bigger">
+                <i class="fa fa-pencil"></i>
+                Modify Payment Term
+            </h4>
             </div>
             <div class="modal-body">
                 <div class="alert alert-danger modal_error hidden"></div>

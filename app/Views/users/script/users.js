@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const { BASE_URL, api, can, escapeHtml, notify, disableBtn, enableBtn, showModalError, hideModalError, initChosen } = window.App;
+    const { BASE_URL, api, can, escapeHtml, notify, disableBtn, enableBtn, showModalError, hideModalError, initChosen, openViewModal } = window.App;
 
     let table;
     let sigPadNew = null;
@@ -200,10 +200,14 @@
 let option = '';
             const isInactive = row.status_id == 2 || row.deleted_at;
             if (isInactive) {
+                option += `<button data-id="${row.id}" class="btn_view btn btn-xs btn-primary fa fa-eye" title="View" data-toggle="tooltip"></button> `;
                 if (can('modify')) {
                     option += `<button data-id="${row.id}" class="btn_activate btn btn-xs btn-success fa fa-check" title="Activate" data-toggle="tooltip"></button>`;
                 }
             } else {
+                if (true) {
+                    option += `<button data-id="${row.id}" class="btn_view btn btn-xs btn-primary fa fa-eye" title="View" data-toggle="tooltip"></button> `;
+                }
                 if (can('modify')) {
                     option += `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil" title="Modify" data-toggle="tooltip"></button> `;
                     option += `<button data-id="${row.id}" data-username="${escapeHtml(row.username)}" class="btn_pass btn btn-xs btn-warning fa fa-lock" title="Change Password" data-toggle="tooltip"></button> `;
@@ -327,6 +331,35 @@ let option = '';
 
         handle.addEventListener('mousedown', startResize);
         handle.addEventListener('touchstart', startResize, { passive: false });
+    };
+
+
+    const handleView = async (id) => {
+        try {
+            const res = await api.get(`${BASE_URL}/users/${id}`);
+            if (!res.success) {
+                notify('error', res.message);
+                return;
+            }
+            const d = res.data;
+            openViewModal('Users Details', [
+                { label: 'Username', value: d.username },
+                { label: 'Full Name', value: [d.fname, d.mname, d.lname].filter(Boolean).join(' ') },
+                { label: 'Email', value: d.email },
+                { label: 'Department ID', value: d.department_id },
+                { label: 'Role ID', value: d.role_id },
+                { label: 'Status', value: d.status_name },
+                { label: 'Created At', value: d.created_at },
+                { label: 'Created By', value: d.created_by_name || d.created_by },
+                { label: 'Updated At', value: d.updated_at },
+                { label: 'Updated By', value: d.updated_by_name || d.updated_by },
+                { label: 'Deleted At', value: d.deleted_at },
+                { label: 'Deleted By', value: d.deleted_by_name || d.deleted_by },
+                { label: 'Deleted Reason', value: d.deleted_reason }
+            ]);
+        } catch (err) {
+            notify('error', 'Error: Critical Error Encountered!');
+        }
     };
 
     const handleNew = () => {
@@ -564,7 +597,10 @@ let option = '';
         });
 
         if (can('modify')) {
-            $(document).on('click', '.btn-edit, .btn_edit', function () {
+            $(document).on('click', '.btn_view', function () {
+            handleView($(this).data('id'));
+        });
+        $(document).on('click', '.btn-edit, .btn_edit', function () {
                 handleEdit($(this).data('id'));
             });
             $('#form_modify').on('submit', handleSaveModify);

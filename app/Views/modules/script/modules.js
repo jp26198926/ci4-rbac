@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const { BASE_URL, api, can, escapeHtml, notify, disableBtn, enableBtn, showModalError, hideModalError, initChosen } = window.App;
+    const { BASE_URL, api, can, escapeHtml, notify, disableBtn, enableBtn, showModalError, hideModalError, initChosen, openViewModal } = window.App;
 
     let table = null;
 
@@ -192,10 +192,16 @@
         let option = '';
         const isInactive = row.status_id == 1 || row.deleted_at;
         if (isInactive) {
+            if (true) {
+                option += `<button data-id="${row.id}" class="btn_view btn btn-xs btn-primary fa fa-eye" title="View" data-toggle="tooltip"></button> `;
+            }
             if (can('modify')) {
                 option += `<button data-id="${row.id}" class="btn_activate btn btn-xs btn-success fa fa-check" title="Activate" data-toggle="tooltip"></button>`;
             }
         } else {
+            if (true) {
+                option += `<button data-id="${row.id}" class="btn_view btn btn-xs btn-primary fa fa-eye" title="View" data-toggle="tooltip"></button> `;
+            }
             if (can('modify')) {
                 option += `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil" title="Modify" data-toggle="tooltip"></button> `;
             }
@@ -228,6 +234,34 @@
         $('#lbl_count').text(data.length);
         $('#lbl_result_info').text(`${data.length} record(s)`);
         reloadTable(dataSet);
+    };
+
+
+    const handleView = async (id) => {
+        try {
+            const res = await api.get(`${BASE_URL}/modules/${id}`);
+            if (!res.success) {
+                notify('error', res.message);
+                return;
+            }
+            const d = res.data;
+            openViewModal('Modules Details', [
+                { label: 'Name', value: d.name },
+                { label: 'Description', value: d.description },
+                { label: 'Parent ID', value: d.parent_id },
+                { label: 'Order', value: d.sort_order },
+                { label: 'Status', value: d.status_name },
+                { label: 'Created At', value: d.created_at },
+                { label: 'Created By', value: d.created_by_name || d.created_by },
+                { label: 'Updated At', value: d.updated_at },
+                { label: 'Updated By', value: d.updated_by_name || d.updated_by },
+                { label: 'Deleted At', value: d.deleted_at },
+                { label: 'Deleted By', value: d.deleted_by_name || d.deleted_by },
+                { label: 'Deleted Reason', value: d.deleted_reason }
+            ]);
+        } catch (err) {
+            notify('error', 'Error: Critical Error Encountered!');
+        }
     };
 
     const handleNew = () => {
@@ -391,6 +425,9 @@
             }
         });
 
+        $(document).on('click', '.btn_view', function () {
+            handleView($(this).data('id'));
+        });
         $(document).on('click', '.btn-edit, .btn_edit', function () {
             handleEdit($(this).data('id'));
         });

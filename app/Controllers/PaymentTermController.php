@@ -50,7 +50,7 @@ class PaymentTermController extends BaseController
         $model = new PaymentTermModel();
         $row = $model->find($id);
         if (!$row) return $this->respondError('Error: Record not found.');
-        return $this->respondOk($row);
+        return $this->respondOk(audit_names($row, 'payment_terms'));
     }
 
     public function update($id)

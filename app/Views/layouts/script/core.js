@@ -114,6 +114,32 @@
         });
     };
 
+    /* ── Read-only View modal ──────────────────────────────────── */
+    const openViewModal = (title, fields) => {
+        $('#view_title').text(title || 'Details');
+        const $box = $('#view_fields').empty();
+        const visible = (fields || []).filter((f) => {
+            const v = f.value;
+            if (v === null || v === undefined || v === '') return false;
+            if (v === 0 || v === '0') return false;
+            return true;
+        });
+
+        const $row = $('<div class="row">');
+        visible.forEach((f, i) => {
+            const value = String(f.value);
+            const $col = $('<div class="col-sm-6">').append(
+                $('<div class="form-group">').append(
+                    $('<label class="control-label text-muted">').text(f.label || ''),
+                    $('<p class="form-control-static">').append($('<strong>').text(value))
+                )
+            );
+            $row.append($col);
+        });
+        $box.append($row);
+        $('#modal_view').modal('show');
+    };
+
     /* ── Expose to page scripts ─────────────────────────────────── */
     window.App = {
         BASE_URL,
@@ -128,7 +154,8 @@
         enableBtn,
         showModalError,
         hideModalError,
-        initChosen
+        initChosen,
+        openViewModal
     };
 
     /* ── Global handlers (moved from script.php) ────────────────── */

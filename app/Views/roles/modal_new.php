@@ -5,9 +5,10 @@
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">×</span>
                 </button>
-                <h4 class="modal-title">
-                    <i class="ace-icon fa fa-plus"></i> New Role
-                </h4>
+                <h4 class="modal-title text-primary bigger">
+                <i class="fa fa-plus"></i>
+                New Role
+            </h4>
             </div>
             <form id="form_new" method="post" action="<?= base_url('roles') ?>">
                 <div class="modal-body">

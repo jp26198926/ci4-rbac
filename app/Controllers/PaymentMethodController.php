@@ -51,7 +51,7 @@ class PaymentMethodController extends BaseController
         $model = new PaymentMethodModel();
         $row = $model->find($id);
         if (!$row) return $this->respondError('Error: Record not found.');
-        return $this->respondOk($row);
+        return $this->respondOk(audit_names($row, 'payment_methods'));
     }
 
     public function update($id)

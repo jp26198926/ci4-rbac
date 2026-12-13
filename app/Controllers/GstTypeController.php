@@ -50,7 +50,7 @@ class GstTypeController extends BaseController
         $model = new GstTypeModel();
         $row = $model->find($id);
         if (!$row) return $this->respondError('Error: Record not found.');
-        return $this->respondOk($row);
+        return $this->respondOk(audit_names($row, 'gst_types'));
     }
 
     public function update($id)

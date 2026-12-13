@@ -35,6 +35,45 @@ if (!function_exists('audit_user_id')) {
     }
 }
 
+if (!function_exists('audit_names')) {
+    /**
+     * LEFT JOIN users for created_by / updated_by / deleted_by display names.
+     * Adds created_by_name, updated_by_name, deleted_by_name to the row.
+     */
+    function audit_names(object $row, string $table): object
+    {
+        $id = (int) ($row->id ?? 0);
+        if (! $id) {
+            return $row;
+        }
+
+        $db = \Config\Database::connect();
+        $data = $db->query(
+            'SELECT t.created_by, t.updated_by, t.deleted_by,
+                    TRIM(CONCAT(COALESCE(cu.fname, \'\'), \' \', COALESCE(cu.lname, \'\'))) AS created_by_name,
+                    cu.username AS created_by_username,
+                    TRIM(CONCAT(COALESCE(uu.fname, \'\'), \' \', COALESCE(uu.lname, \'\'))) AS updated_by_name,
+                    uu.username AS updated_by_username,
+                    TRIM(CONCAT(COALESCE(du.fname, \'\'), \' \', COALESCE(du.lname, \'\'))) AS deleted_by_name,
+                    du.username AS deleted_by_username
+             FROM `' . str_replace('`', '', $table) . '` t
+             LEFT JOIN users cu ON cu.id = t.created_by
+             LEFT JOIN users uu ON uu.id = t.updated_by
+             LEFT JOIN users du ON du.id = t.deleted_by
+             WHERE t.id = ?',
+            [$id]
+        )->getRow();
+
+        if ($data) {
+            $row->created_by_name = trim((string) ($data->created_by_name ?: $data->created_by_username)) ?: null;
+            $row->updated_by_name = trim((string) ($data->updated_by_name ?: $data->updated_by_username)) ?: null;
+            $row->deleted_by_name = trim((string) ($data->deleted_by_name ?: $data->deleted_by_username)) ?: null;
+        }
+
+        return $row;
+    }
+}
+
 if (!function_exists('module_permission')) {
     function module_permission(string $perm, array $list): bool
     {

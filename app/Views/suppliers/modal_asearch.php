@@ -2,7 +2,10 @@
 <div id="modal_asearch" class="modal fade" tabindex="-1">
     <div class="modal-dialog"><div class="modal-content">
         <div class="modal-header"><button type="button" class="close" data-dismiss="modal">×</button>
-            <h4 class="modal-title blue bigger"><i class="fa fa-search-plus fa-fw"></i> Advance Search</h4></div>
+            <h4 class="modal-title blue bigger">
+                <i class="fa fa-search-plus fa-fw"></i>
+                Advance Search
+            </h4></div>
         <div class="modal-body">
             <div class="alert alert-danger modal_error hidden"></div>
             <form id="form_asearch">

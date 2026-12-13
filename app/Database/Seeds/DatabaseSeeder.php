@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
         $this->call(SupplierSeeder::class);
         $this->call(ProductStatusSeeder::class);
         $this->call(ProductSeeder::class);
+        $this->call(BankStatusSeeder::class);
         $this->call(PermissionSeeder::class);
         $this->call(RoleSeeder::class);
         $this->call(ParentSeeder::class);

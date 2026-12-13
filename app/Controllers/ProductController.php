@@ -87,9 +87,33 @@ class ProductController extends BaseController
 
     public function read($id)
     {
-        $model = new ProductModel();
-        $row = $model->find($id);
+        $id = (int) $id;
+        $row = \Config\Database::connect()->query(
+            'SELECT p.*,
+                    c.name AS category_name,
+                    u.name AS uom_name,
+                    g.gst_type AS gst_type_name,
+                    TRIM(CONCAT(COALESCE(cu.fname, \'\'), \' \', COALESCE(cu.lname, \'\'))) AS created_by_name,
+                    cu.username AS created_by_username,
+                    TRIM(CONCAT(COALESCE(uu.fname, \'\'), \' \', COALESCE(uu.lname, \'\'))) AS updated_by_name,
+                    uu.username AS updated_by_username,
+                    TRIM(CONCAT(COALESCE(du.fname, \'\'), \' \', COALESCE(du.lname, \'\'))) AS deleted_by_name,
+                    du.username AS deleted_by_username
+             FROM products p
+             LEFT JOIN categories c ON c.id = p.category_id
+             LEFT JOIN uoms u ON u.id = p.uom_id
+             LEFT JOIN gst_types g ON g.id = p.gst_type_id
+             LEFT JOIN users cu ON cu.id = p.created_by
+             LEFT JOIN users uu ON uu.id = p.updated_by
+             LEFT JOIN users du ON du.id = p.deleted_by
+             WHERE p.id = ?',
+            [$id]
+        )->getRow();
+
         if (!$row) return $this->respondError('Error: Record not found.');
+        $row->created_by_name = trim((string) (($row->created_by_name ?? '') ?: ($row->created_by_username ?? ''))) ?: null;
+        $row->updated_by_name = trim((string) (($row->updated_by_name ?? '') ?: ($row->updated_by_username ?? ''))) ?: null;
+        $row->deleted_by_name = trim((string) (($row->deleted_by_name ?? '') ?: ($row->deleted_by_username ?? ''))) ?: null;
         return $this->respondOk($row);
     }
 

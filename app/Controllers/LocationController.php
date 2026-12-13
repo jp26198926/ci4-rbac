@@ -53,7 +53,7 @@ class LocationController extends BaseController
         $model = new LocationModel();
         $row = $model->find($id);
         if (!$row) return $this->respondError('Error: Record not found.');
-        return $this->respondOk($row);
+        return $this->respondOk(audit_names($row, 'locations'));
     }
 
     public function update($id)

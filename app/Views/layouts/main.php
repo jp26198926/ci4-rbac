@@ -34,6 +34,7 @@
 
         <?= view('layouts/partials/footer') ?>
         <?= view('layouts/partials/loading') ?>
+        <?= view('layouts/partials/modal_view') ?>
         <?= view('layouts/partials/modal_profile') ?>
         <?= view('layouts/partials/modal_profile_password') ?>
 
