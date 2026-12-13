@@ -185,6 +185,7 @@ $routes->post('parents/activate/(:num)', 'ParentController::activate/$1');
 | DB audit pattern | Entity tables: `created_by/updated_by/deleted_by`, `created_at/updated_at/deleted_at` (**DATETIME**, not TIMESTAMP), `deleted_reason`, `status_id` → `<table>_statuses`. Stamp with `audit_user_id()`. |
 | Status tables | `parent_statuses` / `module_statuses` / … : `1=INACTIVE`, `2=ACTIVE`. (`user_statuses` is `1=ACTIVE`, `2=INACTIVE`.) Lists join `status_name` and show a STATUS badge. |
 | Soft delete + Activate | `useSoftDeletes`; search uses `withDeleted()` so inactive rows stay listed. Delete = reason modal; Activate = confirm modal. |
+| DataTable edit | After Modify save, update **only that row** via `table.row($tr).data(buildRow(row)).draw(false)` (keep paging/filter). Full `loadTable()` only for create / delete / activate / search. |
 | `core.js` `can()` | `data-permissions` is a **name list** (`["add","modify"]`); `core.js` normalizes it to a map. Do not change the shape without updating both. |
 | Tooltips | jQuery UI loads AFTER Bootstrap and hijacks `$.fn.tooltip`. `script.php` keeps Bootstrap's as `.tooltip()` (what the Ace theme + this spec expect) and stores jQuery UI's as `.uiTooltip()`. Do not reorder/remove that shim. |
 | JSZip | `buttons.html5` (Buttons 1.1.2, 2015) calls `zip.generate({type:'blob'})` = **JSZip 2.x API**. `jszip.min.js` must stay on **2.x** (2.6.1). Upgrading to 3.x silently breaks Excel export. |

@@ -47,12 +47,13 @@
                         <th>MODULE NAME</th>
                         <th>DESCRIPTION</th>
                         <th>PARENT</th>
+                        <th>ORDER</th>
                         <th>STATUS</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td align="center" colspan="5">Use search button to display record</td>
+                        <td align="center" colspan="6">Use search button to display record</td>
                     </tr>
                 </tbody>
             </table>

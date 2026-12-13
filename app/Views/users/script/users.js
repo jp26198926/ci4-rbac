@@ -195,10 +195,9 @@
         return `<span class="label label-${active ? 'success' : 'default'}">${label}</span>`;
     };
 
-    const populateTable = (data) => {
-        const dataSet = data.map((row) => {
-            const fullName = [row.fname, row.mname, row.lname].filter(Boolean).join(' ').trim();
-            let option = '';
+    const buildRow = (row) => {
+                    const fullName = [row.fname, row.mname, row.lname].filter(Boolean).join(' ').trim();
+let option = '';
             const isInactive = row.status_id == 2 || row.deleted_at;
             if (isInactive) {
                 if (can('modify')) {
@@ -213,7 +212,7 @@
                     option += `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle" title="Delete" data-toggle="tooltip"></button>`;
                 }
             }
-            return [
+        return [
                 option,
                 escapeHtml(row.username),
                 escapeHtml(fullName),
@@ -222,8 +221,20 @@
                 escapeHtml(row.role_name),
                 statusBadge(row.status_name)
             ];
-        });
+    };
 
+    const updateRowInTable = (id, row) => {
+        const $tr = $('#tbl_data').find(`[data-id="${id}"]`).closest('tr');
+        if (!table || !$tr.length) {
+            loadTable();
+            return;
+        }
+        table.row($tr).data(buildRow(row)).draw(false);
+        $('[data-toggle="tooltip"]').tooltip({ html: true, container: 'body' });
+    };
+
+    const populateTable = (data) => {
+        const dataSet = data.map(buildRow);
         $('#lbl_count').text(data.length);
         $('#lbl_result_info').text(`${data.length} record(s)`);
         reloadTable(dataSet);
@@ -383,7 +394,18 @@
             if (!res.success) { notify('error', res.message); return; }
             $('#modal_modify').modal('hide');
             notify('success', res.message);
-            loadTable();
+            updateRowInTable(id, {
+                id: id,
+                username: $('#modify_username').val(),
+                fname: $('#modify_fname').val(),
+                mname: $('#modify_mname').val(),
+                lname: $('#modify_lname').val(),
+                email: $('#modify_email').val(),
+                department_name: $('#modify_department_id option:selected').text(),
+                role_name: $('#modify_role_id option:selected').text(),
+                status_id: 2,
+                status_name: 'ACTIVE'
+            });
         } catch {
             enableBtn($btn);
             notify('error', 'Error: Critical Error Encountered!');

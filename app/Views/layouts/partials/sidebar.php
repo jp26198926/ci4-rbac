@@ -3,7 +3,7 @@
 
     <div class="sidebar-shortcuts" id="sidebar-shortcuts">
         <div class="sidebar-shortcuts-large" id="sidebar-shortcuts-large">
-            <a href="<?= base_url('dashboard') ?>" class="btn btn-info">
+            <a href="<?= base_url('analytics') ?>" class="btn btn-info">
                 <i class="ace-icon fa fa-tachometer"></i>
             </a>
             <a href="<?= base_url('users') ?>" class="btn btn-warning">

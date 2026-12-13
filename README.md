@@ -685,6 +685,7 @@ Role ID 1 (Administrator) bypasses all checks automatically.
 - **Version / changelog** — `npm run version:write` after tagging; App tab reads `writable/version.json` + `CHANGELOG.md` (never raw git history on the server).
 - **DB audit pattern** — every entity table has `created_by/updated_by/deleted_by` + `created_at/updated_at/deleted_at` (`DATETIME`) + `deleted_reason` + `status_id` → `<table>_statuses`
 - **Soft delete + Activate** — delete requires a reason modal; inactive rows stay listed and can be activated
+- **DataTable edit = single row update** — after a successful Modify save, update only that row (`table.row($tr).data(...).draw(false)`); do not reload the whole grid. Create / Delete / Activate still call `loadTable()`.
 - **Messaging helpers** — `send_email($to, $subject, $html)` and `send_sms($to, $message)` in `app/Helpers/messaging_helper.php`. `$to` is a string or array of recipients. Uses App Settings SMTP / TextBee.
 - **Chosen selects** — every `<select class="form-control">` is initialized with Chosen via `window.App.initChosen()` (core.js). After setting values or resetting a form, call `initChosen(modal)` or `trigger('chosen:updated')`.
 - **Secrets masked** — password/API key fields show placeholder, never echo plaintext

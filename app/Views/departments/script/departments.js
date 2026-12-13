@@ -181,9 +181,8 @@
         return `<span class="label label-${active ? 'success' : 'default'}">${label}</span>`;
     };
 
-    const populateTable = (data) => {
-        const dataSet = data.map((row) => {
-            let option = '';
+    const buildRow = (row) => {
+        let option = '';
             const isInactive = row.status_id == 1 || row.deleted_at;
             if (isInactive) {
                 if (can('modify')) {
@@ -197,14 +196,26 @@
                     option += `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle" title="Delete" data-toggle="tooltip"></button>`;
                 }
             }
-            return [
+        return [
                 option,
                 escapeHtml(row.name),
                 escapeHtml(row.description),
                 statusBadge(row.status_name)
             ];
-        });
+    };
 
+    const updateRowInTable = (id, row) => {
+        const $tr = $('#tbl_data').find(`[data-id="${id}"]`).closest('tr');
+        if (!table || !$tr.length) {
+            loadTable();
+            return;
+        }
+        table.row($tr).data(buildRow(row)).draw(false);
+        $('[data-toggle="tooltip"]').tooltip({ html: true, container: 'body' });
+    };
+
+    const populateTable = (data) => {
+        const dataSet = data.map(buildRow);
         $('#lbl_count').text(data.length);
         $('#lbl_result_info').text(`${data.length} record(s)`);
         reloadTable(dataSet);
@@ -266,7 +277,13 @@
             if (res.success) {
                 $('#modal_modify').modal('hide');
                 notify('success', res.message);
-                loadTable();
+                updateRowInTable(id, {
+                    id: id,
+                    name: $('#txt_modify_name').val(),
+                    description: $('#txt_modify_description').val(),
+                    status_id: 2,
+                    status_name: 'ACTIVE'
+                });
             } else {
                 showModalError('#modal_modify', res.message);
             }

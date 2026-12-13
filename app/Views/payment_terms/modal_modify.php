@@ -14,6 +14,10 @@
                         <label>Terms (days)</label>
                         <input type="number" class="form-control" name="terms" id="txt_modify_terms" required />
                     </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" class="form-control" name="description" id="txt_modify_description" maxlength="255" />
+                    </div>
                 </form>
             </div>
             <div class="modal-footer">

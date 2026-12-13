@@ -32,11 +32,12 @@ class SidebarBuilder
 
         // Modules allowed for this role
         $modules = $this->db->table('role_permissions rp')
-            ->select('m.id, m.name, m.description, m.parent_id')
+            ->select('m.id, m.name, m.description, m.parent_id, m.sort_order')
             ->join('modules m', 'm.id = rp.module_id')
             ->where('rp.role_id', $roleId)
-            ->groupBy('m.id')
+            ->groupBy('m.id, m.name, m.description, m.parent_id, m.sort_order')
             ->orderBy('m.parent_id')
+            ->orderBy('m.sort_order', 'ASC')
             ->orderBy('m.description')
             ->get()
             ->getResult();

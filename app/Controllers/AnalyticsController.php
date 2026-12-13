@@ -2,16 +2,16 @@
 
 namespace App\Controllers;
 
-class DashboardController extends BaseController
+class AnalyticsController extends BaseController
 {
     public function index()
     {
         // Dummy inventory dashboard data (replace with real queries later)
         $data = [
-            'page_name'         => 'Dashboard',
+            'page_name'         => 'Analytics',
             'parent_menu'       => 'Dashboard',
-            'module'            => 'dashboard',
-            'module_permission' => $this->session->get('module_permission')['dashboard'] ?? [],
+            'module'            => 'analytics',
+            'module_permission' => $this->session->get('module_permission')['analytics'] ?? [],
 
             'kpi' => [
                 'total_skus'   => 1240,
@@ -57,6 +57,6 @@ class DashboardController extends BaseController
             ],
         ];
 
-        return $this->renderPage('dashboard/index', $data);
+        return $this->renderPage('analytics/index', $data);
     }
 }

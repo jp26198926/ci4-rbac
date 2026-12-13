@@ -26,6 +26,10 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label>Order</label>
+                        <input type="number" class="form-control" name="sort_order" id="txt_new_sort_order" value="1" />
+                    </div>
                 </form>
             </div>
             <div class="modal-footer">

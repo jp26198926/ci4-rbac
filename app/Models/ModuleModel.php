@@ -13,7 +13,7 @@ class ModuleModel extends Model
     protected $useSoftDeletes = true;
     protected $deletedField  = 'deleted_at';
     protected $allowedFields = [
-        'name', 'description', 'parent_id', 'status_id', 'deleted_reason',
+        'name', 'description', 'parent_id', 'sort_order', 'status_id', 'deleted_reason',
         'created_by', 'updated_by', 'deleted_by',
     ];
     protected $useTimestamps = true;
@@ -36,6 +36,6 @@ class ModuleModel extends Model
         if (!empty($filters['parent'])) {
             $builder->like('parents.name', $filters['parent']);
         }
-        return $builder->orderBy('modules.parent_id')->orderBy('modules.description')->get()->getResult();
+        return $builder->orderBy('modules.sort_order', 'ASC')->orderBy('modules.description')->get()->getResult();
     }
 }

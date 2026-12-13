@@ -93,19 +93,19 @@
             text: "<i class='fa fa-copy bigger-110 pink'></i> <span class='hidden'>Copy to clipboard</span>",
             className: 'btn btn-white btn-primary btn-bold',
             title: 'Copy',
-            exportOptions: { columns: [1, 2, 3, 4] }
+            exportOptions: { columns: [1, 2, 3, 4, 5] }
         },
         {
             extend: 'csv',
             text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to CSV</span>",
             className: 'btn btn-white btn-primary btn-bold',
-            exportOptions: { columns: [1, 2, 3, 4] }
+            exportOptions: { columns: [1, 2, 3, 4, 5] }
         },
         {
             extend: 'excel',
             text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to Excel</span>",
             className: 'btn btn-white btn-primary btn-bold',
-            exportOptions: { columns: [1, 2, 3, 4] }
+            exportOptions: { columns: [1, 2, 3, 4, 5] }
         },
         {
             extend: 'pdf',
@@ -113,7 +113,7 @@
             className: 'btn btn-white btn-primary btn-bold',
             title: 'Module Module',
             filename: 'Module Module',
-            exportOptions: { columns: [1, 2, 3, 4] },
+            exportOptions: { columns: [1, 2, 3, 4, 5] },
             customize: customizePdf
         },
         {
@@ -122,7 +122,7 @@
             className: 'btn btn-white btn-primary btn-bold',
             autoPrint: false,
             message: 'This print was produced using the Print button for DataTables',
-            exportOptions: { columns: [1, 2, 3, 4] }
+            exportOptions: { columns: [1, 2, 3, 4, 5] }
         }
     ];
 
@@ -134,6 +134,7 @@
             bAutoWidth: false,
             aoColumns: [
                 { bSortable: false, className: 'text-center' },
+                null,
                 null,
                 null,
                 null,
@@ -187,31 +188,43 @@
         return `<span class="label label-${active ? 'success' : 'default'}">${label}</span>`;
     };
 
-    const populateTable = (data) => {
-        const dataSet = data.map((row) => {
-            let option = '';
-            const isInactive = row.status_id == 1 || row.deleted_at;
-            if (isInactive) {
-                if (can('modify')) {
-                    option += `<button data-id="${row.id}" class="btn_activate btn btn-xs btn-success fa fa-check" title="Activate" data-toggle="tooltip"></button>`;
-                }
-            } else {
-                if (can('modify')) {
-                    option += `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil" title="Modify" data-toggle="tooltip"></button> `;
-                }
-                if (can('delete')) {
-                    option += `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle" title="Delete" data-toggle="tooltip"></button>`;
-                }
+    const buildRow = (row) => {
+        let option = '';
+        const isInactive = row.status_id == 1 || row.deleted_at;
+        if (isInactive) {
+            if (can('modify')) {
+                option += `<button data-id="${row.id}" class="btn_activate btn btn-xs btn-success fa fa-check" title="Activate" data-toggle="tooltip"></button>`;
             }
-            return [
-                option,
-                escapeHtml(row.name),
-                escapeHtml(row.description),
-                escapeHtml(row.parent_name),
-                statusBadge(row.status_name)
-            ];
-        });
+        } else {
+            if (can('modify')) {
+                option += `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil" title="Modify" data-toggle="tooltip"></button> `;
+            }
+            if (can('delete')) {
+                option += `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle" title="Delete" data-toggle="tooltip"></button>`;
+            }
+        }
+        return [
+            option,
+            escapeHtml(row.name),
+            escapeHtml(row.description),
+            escapeHtml(row.parent_name),
+            row.sort_order,
+            statusBadge(row.status_name)
+        ];
+    };
 
+    const updateRowInTable = (id, row) => {
+        const $tr = $('#tbl_data').find(`[data-id="${id}"]`).closest('tr');
+        if (!table || !$tr.length) {
+            loadTable();
+            return;
+        }
+        table.row($tr).data(buildRow(row)).draw(false);
+        $('[data-toggle="tooltip"]').tooltip({ html: true, container: 'body' });
+    };
+
+    const populateTable = (data) => {
+        const dataSet = data.map(buildRow);
         $('#lbl_count').text(data.length);
         $('#lbl_result_info').text(`${data.length} record(s)`);
         reloadTable(dataSet);
@@ -258,6 +271,7 @@
             $('#txt_modify_name').val(d.name);
             $('#txt_modify_description').val(d.description);
             $('#txt_modify_parent_id').val(d.parent_id);
+            $('#txt_modify_sort_order').val(d.sort_order);
             initChosen('#modal_modify');
             hideModalError('#modal_modify');
             $('#modal_modify').modal('show');
@@ -278,7 +292,15 @@
             if (res.success) {
                 $('#modal_modify').modal('hide');
                 notify('success', res.message);
-                loadTable();
+                updateRowInTable(id, {
+                    id: id,
+                    name: $('#txt_modify_name').val(),
+                    description: $('#txt_modify_description').val(),
+                    parent_name: $('#txt_modify_parent_id option:selected').text(),
+                    sort_order: $('#txt_modify_sort_order').val(),
+                    status_id: 2,
+                    status_name: 'ACTIVE'
+                });
             } else {
                 showModalError('#modal_modify', res.message);
             }

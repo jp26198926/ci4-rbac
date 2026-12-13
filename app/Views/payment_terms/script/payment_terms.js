@@ -16,7 +16,7 @@
         doc.styles.tableBodyOdd = { fontSize: 8.5, fillColor: '#f9f9f9' };
         doc.styles.tableBodyEven = { fontSize: 8.5 };
         if (tableNode.table && tableNode.table.body) {
-            tableNode.table.widths = ['60%', '40%'];
+            tableNode.table.widths = ['30%', '40%', '30%'];
         }
         doc.pageSize = 'A4';
         doc.pageMargins = [40, 92, 40, 56];
@@ -34,19 +34,19 @@
             extend: 'copy',
             text: "<i class='fa fa-copy bigger-110 pink'></i> <span class='hidden'>Copy to clipboard</span>",
             className: 'btn btn-white btn-primary btn-bold',
-            exportOptions: { columns: [1, 2] }
+            exportOptions: { columns: [1, 2, 3] }
         },
         {
             extend: 'csv',
             text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to CSV</span>",
             className: 'btn btn-white btn-primary btn-bold',
-            exportOptions: { columns: [1, 2] }
+            exportOptions: { columns: [1, 2, 3] }
         },
         {
             extend: 'excel',
             text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to Excel</span>",
             className: 'btn btn-white btn-primary btn-bold',
-            exportOptions: { columns: [1, 2] }
+            exportOptions: { columns: [1, 2, 3] }
         },
         {
             extend: 'pdf',
@@ -54,7 +54,7 @@
             className: 'btn btn-white btn-primary btn-bold',
             title: 'Payment Term',
             filename: 'Payment Term',
-            exportOptions: { columns: [1, 2] },
+            exportOptions: { columns: [1, 2, 3] },
             customize: customizePdf
         },
         {
@@ -62,7 +62,7 @@
             text: "<i class='fa fa-print bigger-110 grey'></i> <span class='hidden'>Print</span>",
             className: 'btn btn-white btn-primary btn-bold',
             autoPrint: false,
-            exportOptions: { columns: [1, 2] }
+            exportOptions: { columns: [1, 2, 3] }
         }
     ];
 
@@ -73,6 +73,7 @@
             bAutoWidth: false,
                         aoColumns: [
                 { bSortable: false, className: 'text-center' },
+                null,
                 null,
                 null
             ],
@@ -107,8 +108,10 @@
 
     const runAdvanceSearch = () => {
         const params = {};
-        const terms = $('#terms_asearch').val();
+        const terms = $('#terms_asearch, #description_asearch').val();
         if (terms) params.terms = terms;
+        const description = $('#description_asearch').val();
+        if (description) params.description = description;
         loadTable(params);
     };
 
@@ -118,9 +121,8 @@
         return `<span class="label label-${active ? 'success' : 'default'}">${label}</span>`;
     };
 
-    const populateTable = (data) => {
-        const dataSet = data.map((row) => {
-            let option = '';
+    const buildRow = (row) => {
+        let option = '';
             const isInactive = row.status_id == 1 || row.deleted_at;
             if (isInactive) {
                 if (can('modify')) {
@@ -134,12 +136,26 @@
                     option += `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle" title="Delete" data-toggle="tooltip"></button>`;
                 }
             }
-            return [
+        return [
                 option,
                 row.terms,
+                escapeHtml(row.description),
                 statusBadge(row.status_name)
             ];
-        });
+    };
+
+    const updateRowInTable = (id, row) => {
+        const $tr = $('#tbl_data').find(`[data-id="${id}"]`).closest('tr');
+        if (!table || !$tr.length) {
+            loadTable();
+            return;
+        }
+        table.row($tr).data(buildRow(row)).draw(false);
+        $('[data-toggle="tooltip"]').tooltip({ html: true, container: 'body' });
+    };
+
+    const populateTable = (data) => {
+        const dataSet = data.map(buildRow);
         $('#lbl_count').text(data.length);
         $('#lbl_result_info').text(`${data.length} record(s)`);
         reloadTable(dataSet);
@@ -182,6 +198,7 @@
             const d = res.data;
             $('#txt_modify_id').val(d.id);
             $('#txt_modify_terms').val(d.terms);
+            $('#txt_modify_description').val(d.description);
             hideModalError('#modal_modify');
             $('#modal_modify').modal('show');
         } catch (err) {
@@ -200,7 +217,13 @@
             if (res.success) {
                 $('#modal_modify').modal('hide');
                 notify('success', res.message);
-                loadTable();
+                updateRowInTable(id, {
+                    id: id,
+                    terms: $('#txt_modify_terms').val(),
+                    description: $('#txt_modify_description').val(),
+                    status_id: 2,
+                    status_name: 'ACTIVE'
+                });
             } else {
                 showModalError('#modal_modify', res.message);
             }
@@ -282,7 +305,7 @@
             $('#modal_asearch').modal('hide');
             runAdvanceSearch();
         });
-        $(document).on('keypress', '#terms_asearch', (e) => {
+        $(document).on('keypress', '#terms_asearch, #description_asearch', (e) => {
             if (e.which === 13) {
                 e.preventDefault();
                 $('#btn_asearch_start').trigger('click');

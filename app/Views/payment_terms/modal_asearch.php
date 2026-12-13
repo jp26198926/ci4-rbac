@@ -14,6 +14,10 @@
                         <label>Terms (days)</label>
                         <input type="text" class="form-control" name="terms" id="terms_asearch" />
                     </div>
+                                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" class="form-control" name="description" id="description_asearch" />
+                    </div>
                 </form>
             </div>
             <div class="modal-footer">

@@ -195,5 +195,5 @@
     }
 </style>
 <script src="<?= asset_url('js/jquery.flot.min.js') ?>"></script>
-<script src="<?= js_app_url('dashboard') ?>"></script>
+<script src="<?= js_app_url('analytics') ?>"></script>
 <?= $this->endSection() ?>

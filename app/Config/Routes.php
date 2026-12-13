@@ -7,7 +7,7 @@ use CodeIgniter\Router\RouteCollection;
  */
 
 // ── Public ───────────────────────────────────────────────────────────
-$routes->get('/', 'DashboardController::index', ['filter' => 'auth']);
+$routes->get('/', 'AnalyticsController::index', ['filter' => 'auth']);
 $routes->get('login', 'AuthController::index', ['filter' => 'guest']);
 $routes->post('login', 'AuthController::authenticate', ['filter' => 'guest']);
 $routes->post('logout', 'AuthController::logout');
@@ -20,7 +20,7 @@ if (ENVIRONMENT !== 'production') {
 // ── Protected ────────────────────────────────────────────────────────
 $routes->group('', ['filter' => 'auth'], function ($routes) {
     // Dashboard
-    $routes->get('dashboard', 'DashboardController::index');
+    $routes->get('analytics', 'AnalyticsController::index');
 
     // Parents
     $routes->get('parents', 'ParentController::index');

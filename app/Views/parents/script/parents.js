@@ -188,32 +188,44 @@
         return `<span class="label label-${active ? 'success' : 'default'}">${label}</span>`;
     };
 
-    const populateTable = (data) => {
-        const dataSet = data.map((row) => {
-            let option = '';
-            const isInactive = row.status_id == 1 || row.deleted_at;
-            if (isInactive) {
-                if (can('modify')) {
-                    option += `<button data-id="${row.id}" class="btn_activate btn btn-xs btn-success fa fa-check" title="Activate" data-toggle="tooltip"></button>`;
-                }
-            } else {
-                if (can('modify')) {
-                    option += `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil" title="Modify" data-toggle="tooltip"></button> `;
-                }
-                if (can('delete')) {
-                    option += `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle" title="Delete" data-toggle="tooltip"></button>`;
-                }
+    const buildRow = (row) => {
+        let option = '';
+        const isInactive = row.status_id == 1 || row.deleted_at;
+        if (isInactive) {
+            if (can('modify')) {
+                option += `<button data-id="${row.id}" class="btn_activate btn btn-xs btn-success fa fa-check" title="Activate" data-toggle="tooltip"></button>`;
             }
-            const icon = escapeHtml(row.icon);
-            return [
-                option,
-                escapeHtml(row.name),
-                escapeHtml(row.description),
-                `<i class="fa ${icon}"></i> ${icon}`,
-                row.sort_order,
-                statusBadge(row.status_name)
-            ];
-        });
+        } else {
+            if (can('modify')) {
+                option += `<button data-id="${row.id}" class="btn_edit btn btn-xs btn-info fa fa-pencil" title="Modify" data-toggle="tooltip"></button> `;
+            }
+            if (can('delete')) {
+                option += `<button data-id="${row.id}" class="btn_delete btn btn-xs btn-danger fa fa-times-circle" title="Delete" data-toggle="tooltip"></button>`;
+            }
+        }
+        const icon = escapeHtml(row.icon);
+        return [
+            option,
+            escapeHtml(row.name),
+            escapeHtml(row.description),
+            `<i class="fa ${icon}"></i> ${icon}`,
+            row.sort_order,
+            statusBadge(row.status_name)
+        ];
+    };
+
+    const updateRowInTable = (id, row) => {
+        const $tr = $('#tbl_data').find(`[data-id="${id}"]`).closest('tr');
+        if (!table || !$tr.length) {
+            loadTable();
+            return;
+        }
+        table.row($tr).data(buildRow(row)).draw(false);
+        $('[data-toggle="tooltip"]').tooltip({ html: true, container: 'body' });
+    };
+
+    const populateTable = (data) => {
+        const dataSet = data.map(buildRow);
 
         $('#lbl_count').text(data.length);
         $('#lbl_result_info').text(`${data.length} record(s)`);
@@ -280,7 +292,15 @@
             if (res.success) {
                 $('#modal_modify').modal('hide');
                 notify('success', res.message);
-                loadTable();
+                updateRowInTable(id, {
+                    id: id,
+                    name: $('#txt_modify_name').val(),
+                    description: $('#txt_modify_description').val(),
+                    icon: $('#txt_modify_icon').val(),
+                    sort_order: $('#txt_modify_sort_order').val(),
+                    status_id: 2,
+                    status_name: 'ACTIVE'
+                });
             } else {
                 showModalError('#modal_modify', res.message);
             }

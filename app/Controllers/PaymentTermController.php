@@ -24,6 +24,7 @@ class PaymentTermController extends BaseController
         $q = $this->request->getGet('search') ?? '';
         $filters = [
             'terms' => (string) $this->request->getGet('terms'),
+            'description' => (string) $this->request->getGet('description'),
         ];
         return $this->respondOk($model->search($q, $filters));
     }
@@ -32,10 +33,11 @@ class PaymentTermController extends BaseController
     {
         if (!can('add', $this->moduleSlug)) return $this->denyAccess();
         $model = new PaymentTermModel();
-        $rules = ['terms' => 'required|integer'];
+        $rules = ['terms' => 'required|integer', 'description' => 'permit_empty|max_length[255]'];
         if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
         $model->insert([
             'terms' => (int) $this->request->getPost('terms'),
+            'description' => $this->request->getPost('description'),
             'status_id'  => 2,
             'created_by' => audit_user_id(),
             'updated_by' => audit_user_id(),
@@ -55,10 +57,11 @@ class PaymentTermController extends BaseController
     {
         if (!can('modify', $this->moduleSlug)) return $this->denyAccess();
         $model = new PaymentTermModel();
-        $rules = ['terms' => 'required|integer'];
+        $rules = ['terms' => 'required|integer', 'description' => 'permit_empty|max_length[255]'];
         if (!$this->validate($rules)) return $this->respondError('Error: ' . strip_tags($this->validator->listErrors(' ')));
         $model->update($id, [
             'terms' => (int) $this->request->getPost('terms'),
+            'description' => $this->request->getPost('description'),
             'updated_by' => audit_user_id(),
         ]);
         return $this->respondOk(null, 'Successfully Saved!');

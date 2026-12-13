@@ -47,6 +47,7 @@ class ModuleController extends BaseController
             'name' => $this->request->getPost('name'),
             'description' => $this->request->getPost('description'),
             'parent_id' => (int)$this->request->getPost('parent_id'),
+            'sort_order' => (int)($this->request->getPost('sort_order') ?? 1),
             'created_by' => audit_user_id(),
             'updated_by' => audit_user_id(),
         ]);
@@ -75,6 +76,7 @@ class ModuleController extends BaseController
             'name' => $this->request->getPost('name'),
             'description' => $this->request->getPost('description'),
             'parent_id' => (int)$this->request->getPost('parent_id'),
+            'sort_order' => (int)($this->request->getPost('sort_order') ?? 1),
             'updated_by' => audit_user_id(),
         ]);
         return $this->respondOk(null, 'Successfully Saved!');

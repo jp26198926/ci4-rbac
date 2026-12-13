@@ -45,12 +45,13 @@
                     <tr>
                         <th>OPTION</th>
                         <th>TERMS (DAYS)</th>
+                        <th>DESCRIPTION</th>
                         <th>STATUS</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td align="center" colspan="3">Use search button to display record</td>
+                        <td align="center" colspan="4">Use search button to display record</td>
                     </tr>
                 </tbody>
             </table>
