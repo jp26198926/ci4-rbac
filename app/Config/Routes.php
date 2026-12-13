@@ -64,6 +64,9 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     // Users
     $routes->get('users', 'UserController::index');
     $routes->get('users/search', 'UserController::search');
+    $routes->get('users/profile', 'UserController::profile');
+    $routes->post('users/profile', 'UserController::updateProfile');
+    $routes->post('users/profile/password', 'UserController::changeOwnPassword');
     $routes->post('users', 'UserController::create');
     $routes->get('users/(:num)', 'UserController::read/$1');
     $routes->post('users/(:num)', 'UserController::update/$1');

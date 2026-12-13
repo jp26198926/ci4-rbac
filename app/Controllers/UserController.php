@@ -159,6 +159,72 @@ class UserController extends BaseController
         return $this->respondOk(null, 'Successfully Saved!');
     }
 
+    public function profile()
+    {
+        $id = (int) session()->get('user_id');
+        if (! $id) return $this->respondError('Error: Not logged in.');
+
+        $model = new UserModel();
+        $row = $model->withDeleted()
+            ->select('users.id, users.username, users.fname, users.mname, users.lname, users.email, users.signature_data, users.department_id, users.role_id, users.status_id, roles.name AS role_name, user_statuses.name AS status_name, departments.name AS department_name')
+            ->join('roles', 'roles.id = users.role_id', 'left')
+            ->join('user_statuses', 'user_statuses.id = users.status_id', 'left')
+            ->join('departments', 'departments.id = users.department_id', 'left')
+            ->where('users.id', $id)
+            ->first();
+
+        if (! $row) return $this->respondError('Error: Record not found.');
+        return $this->respondOk($row);
+    }
+
+    public function updateProfile()
+    {
+        $id = (int) session()->get('user_id');
+        if (! $id) return $this->respondError('Error: Not logged in.');
+
+        $model = new UserModel();
+        if (! $model->find($id)) return $this->respondError('Error: Record not found.');
+
+        $model->update($id, [
+            'signature_data' => (string) $this->request->getPost('signature_data'),
+            'updated_by'     => audit_user_id(),
+        ]);
+        return $this->respondOk(null, 'Successfully Saved!');
+    }
+
+    public function changeOwnPassword()
+    {
+        $id = (int) session()->get('user_id');
+        if (! $id) return $this->respondError('Error: Not logged in.');
+
+        $model = new UserModel();
+        $user = $model->find($id);
+        if (! $user) return $this->respondError('Error: Record not found.');
+
+        $current = (string) $this->request->getPost('current_password');
+        $password = (string) $this->request->getPost('password');
+        $repassword = (string) $this->request->getPost('repassword');
+
+        if ($current === '' || $password === '' || $repassword === '') {
+            return $this->respondError('Error: Please fill in all password fields.');
+        }
+        if (! password_verify($current, $user->password)) {
+            return $this->respondError('Error: Current password is incorrect.');
+        }
+        if (strlen($password) < 6) {
+            return $this->respondError('Error: New password must be at least 6 characters.');
+        }
+        if ($password !== $repassword) {
+            return $this->respondError('Error: New passwords do not match.');
+        }
+
+        $model->update($id, [
+            'password'   => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
+            'updated_by' => audit_user_id(),
+        ]);
+        return $this->respondOk(null, 'Password changed successfully!');
+    }
+
     public function delete($id)
     {
         if (!can('delete', $this->moduleSlug)) return $this->denyAccess();

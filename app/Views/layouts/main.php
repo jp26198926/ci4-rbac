@@ -34,6 +34,8 @@
 
         <?= view('layouts/partials/footer') ?>
         <?= view('layouts/partials/loading') ?>
+        <?= view('layouts/partials/modal_profile') ?>
+        <?= view('layouts/partials/modal_profile_password') ?>
 
         <a href="#" id="btn-scroll-up" class="btn-scroll-up btn btn-sm btn-inverse">
             <i class="ace-icon fa fa-angle-double-up icon-only bigger-110"></i>
