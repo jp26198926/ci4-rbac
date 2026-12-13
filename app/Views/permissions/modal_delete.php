@@ -11,8 +11,8 @@
                 <form id="form_delete">
                     <input type="hidden" id="delete_id" name="id" />
                     <div class="form-group">
-                        <label>Permission</label>
-                        <p class="form-control-static" id="delete_name"></p>
+                        <label class="control-label text-muted">Permission</label>
+                        <p class="form-control-static"><strong id="delete_name"></strong></p>
                     </div>
                     <div class="form-group">
                         <label for="delete_reason">Reason <span class="text-danger">*</span></label>
