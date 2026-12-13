@@ -26,7 +26,7 @@ class SidebarBuilder
             ->join('parents p', 'p.id = m.parent_id')
             ->where('rp.role_id', $roleId)
             ->groupBy('p.id, p.name, p.description, p.icon, p.sort_order')
-            ->orderBy('p.sort_order', 'DESC')
+            ->orderBy('p.sort_order', 'ASC')
             ->get()
             ->getResult();
 

@@ -26,11 +26,11 @@
 
     <ul class="nav nav-list">
         <li class="main-menu">
-            <a id="main" class="menu-link" href="<?= base_url('dashboard') ?>">
+            <!-- <a id="main" class="menu-link" href="<?= base_url('dashboard') ?>">
                 <i class="menu-icon fa fa-tachometer"></i>
                 <span class="menu-text"> Dashboard </span>
             </a>
-            <b class="arrow"></b>
+            <b class="arrow"></b> -->
         </li>
 
         <?php

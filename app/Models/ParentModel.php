@@ -32,6 +32,6 @@ class ParentModel extends Model
         if (!empty($filters['description'])) {
             $builder->like('parents.description', $filters['description']);
         }
-        return $builder->orderBy('parents.sort_order', 'DESC')->get()->getResult();
+        return $builder->orderBy('parents.sort_order', 'ASC')->get()->getResult();
     }
 }
