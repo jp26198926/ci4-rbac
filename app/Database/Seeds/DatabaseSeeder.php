@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
         $this->call(ModuleStatusSeeder::class);
         $this->call(PermissionStatusSeeder::class);
         $this->call(RoleStatusSeeder::class);
+        $this->call(DepartmentStatusSeeder::class);
         $this->call(PermissionSeeder::class);
         $this->call(RoleSeeder::class);
         $this->call(ParentSeeder::class);

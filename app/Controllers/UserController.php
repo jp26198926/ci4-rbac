@@ -29,7 +29,14 @@ class UserController extends BaseController
     {
         $model = new UserModel();
         $q     = $this->request->getGet('search') ?? '';
-        return $this->respondOk($model->search($q));
+        $filters = [
+            'username' => (string) $this->request->getGet('username'),
+            'fname'    => (string) $this->request->getGet('fname'),
+            'lname'    => (string) $this->request->getGet('lname'),
+            'email'    => (string) $this->request->getGet('email'),
+            'role'     => (string) $this->request->getGet('role'),
+        ];
+        return $this->respondOk($model->search($q, $filters));
     }
 
     public function create()
@@ -142,5 +149,45 @@ class UserController extends BaseController
             'updated_by' => audit_user_id(),
         ]);
         return $this->respondOk(null, 'Successfully Saved!');
+    }
+
+    public function delete($id)
+    {
+        if (!can('delete', $this->moduleSlug)) return $this->denyAccess();
+        if ((int) $id === 1) return $this->respondError('Error: Cannot delete the default administrator.');
+        $model = new UserModel();
+        $row = $model->withDeleted()->find($id);
+        if (!$row) return $this->respondError('Error: Record not found.');
+        $reason = trim((string) $this->request->getPost('reason'));
+        if ($reason === '') return $this->respondError('Error: Please enter a reason.');
+        $now = date('Y-m-d H:i:s');
+        // user_statuses: 1 = ACTIVE, 2 = INACTIVE
+        $model->withDeleted()->builder()->where('id', $id)->update([
+            'status_id'       => 2,
+            'deleted_reason'  => $reason,
+            'deleted_at'      => $now,
+            'deleted_by'      => audit_user_id(),
+            'updated_by'      => audit_user_id(),
+            'updated_at'      => $now,
+        ]);
+        return $this->respondOk(null, 'Successfully Deleted!');
+    }
+
+    public function activate($id)
+    {
+        if (!can('modify', $this->moduleSlug)) return $this->denyAccess();
+        $model = new UserModel();
+        $row = $model->withDeleted()->find($id);
+        if (!$row) return $this->respondError('Error: Record not found.');
+        $now = date('Y-m-d H:i:s');
+        $model->withDeleted()->builder()->where('id', $id)->update([
+            'status_id'       => 1,
+            'deleted_reason'  => null,
+            'deleted_at'      => null,
+            'deleted_by'      => 0,
+            'updated_by'      => audit_user_id(),
+            'updated_at'      => $now,
+        ]);
+        return $this->respondOk(null, 'Successfully Activated!');
     }
 }

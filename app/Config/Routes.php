@@ -69,6 +69,17 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('users/(:num)', 'UserController::update/$1');
     $routes->post('users/status', 'UserController::updateStatus');
     $routes->post('users/password', 'UserController::changePassword');
+    $routes->post('users/delete/(:num)', 'UserController::delete/$1');
+    $routes->post('users/activate/(:num)', 'UserController::activate/$1');
+
+    // Departments
+    $routes->get('departments', 'DepartmentController::index');
+    $routes->get('departments/search', 'DepartmentController::search');
+    $routes->post('departments', 'DepartmentController::create');
+    $routes->get('departments/(:num)', 'DepartmentController::read/$1');
+    $routes->post('departments/(:num)', 'DepartmentController::update/$1');
+    $routes->post('departments/delete/(:num)', 'DepartmentController::delete/$1');
+    $routes->post('departments/activate/(:num)', 'DepartmentController::activate/$1');
 
     // App Settings
     $routes->get('app_settings', 'AppSettingController::index');
