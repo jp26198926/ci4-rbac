@@ -89,4 +89,12 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     $routes->post('app_settings/save', 'AppSettingController::save');
     $routes->post('app_settings/test-email', 'AppSettingController::testEmail');
     $routes->post('app_settings/test-sms', 'AppSettingController::testSms');
+
+    // Database tools
+    $routes->get('database', 'DatabaseController::index');
+    $routes->post('database/backup', 'DatabaseController::backup');
+    $routes->get('database/backup/(:segment)', 'DatabaseController::download/$1');
+    $routes->post('database/backup/delete/(:segment)', 'DatabaseController::deleteBackup/$1');
+    $routes->post('database/restore', 'DatabaseController::restore');
+    $routes->post('database/truncate', 'DatabaseController::truncate');
 });

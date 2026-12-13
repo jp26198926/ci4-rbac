@@ -71,6 +71,8 @@ $RECYCLE.BIN/
 
 /writable/version.json
 
+/writable/backups/*
+
 php_errors.log
 
 #-------------------------
