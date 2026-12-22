@@ -248,7 +248,7 @@
             openViewModal('Modules Details', [
                 { label: 'Name', value: d.name },
                 { label: 'Description', value: d.description },
-                { label: 'Parent ID', value: d.parent_id },
+                { label: 'Parent Name', value: d.parent_name },
                 { label: 'Order', value: d.sort_order },
                 { label: 'Status', value: d.status_name },
                 { label: 'Created At', value: d.created_at },

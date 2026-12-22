@@ -38,4 +38,14 @@ class ModuleModel extends Model
         }
         return $builder->orderBy('modules.sort_order', 'ASC')->orderBy('modules.description')->get()->getResult();
     }
+
+    public function findDetail(int $id)
+    {
+        $builder = $this->withDeleted()->builder();
+        $builder->select('modules.*, parents.name AS parent_name, module_statuses.name AS status_name');
+        $builder->join('parents', 'parents.id = modules.parent_id', 'left');
+        $builder->join('module_statuses', 'module_statuses.id = modules.status_id', 'left');
+        $builder->where('modules.id', $id);
+        return $builder->get()->getRow();
+    }
 }
