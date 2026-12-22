@@ -24,7 +24,7 @@
                     <?php endif; ?>
                 </div>
             </div>
-            <div class="widget-body">
+            <div class="widget-body" style="padding:2em;">
                 <div class="widget-main no-padding">
                     <div class="table-responsive">
                         <table class="table table-striped table-hover">
@@ -72,7 +72,7 @@
             <div class="widget-header">
                 <h4 class="widget-title"><i class="ace-icon fa fa-upload"></i> Restore</h4>
             </div>
-            <div class="widget-body">
+            <div class="widget-body" style="padding:2em;">
                 <div class="widget-main">
                     <p class="text-danger">
                         <i class="ace-icon fa fa-exclamation-triangle"></i>
@@ -107,7 +107,7 @@
                     <?php endif; ?>
                 </div>
             </div>
-            <div class="widget-body">
+            <div class="widget-body" style="padding:2em;">
                 <div class="widget-main">
                     <div class="row">
                         <?php foreach (($tables ?? []) as $t): ?>

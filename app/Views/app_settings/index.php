@@ -42,9 +42,9 @@
                     </li>
                 </ul>
 
-                <div class="tab-content" style="padding-top:15px;">
+                <div class="tab-content" style="padding: 2em;">
                     <!-- App -->
-                    <div class="tab-pane in active" id="tab-app">
+                    <div class="tab-pane in active" id="tab-app" >
                         <div class="row">
                             <div class="col-sm-4">
                                 <div class="form-group">

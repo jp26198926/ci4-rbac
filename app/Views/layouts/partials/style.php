@@ -32,6 +32,9 @@
         max-width: 1400px;
     }
 }
+.modal-body {
+    padding: 2em;
+}
 .modal-body * {
     font-size: 98%;
 }
