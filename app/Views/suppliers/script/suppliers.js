@@ -5,6 +5,67 @@
 
     let table = null;
 
+    const customizePdf = (doc) => {
+        const info = window.EXPORT_INFO || {};
+        const blue = '#2c5aa0';
+        const company = info.company_name || '';
+        const generated = new Date().toLocaleString();
+        const docTitle = (info.page_name || 'Supplier') + ' List';
+        const tableNode = doc.content[doc.content.length - 1];
+        doc.styles.tableHeader = { bold: true, fontSize: 9, color: '#ffffff', fillColor: blue, alignment: 'center' };
+        doc.styles.tableBodyOdd = { fontSize: 8.5, fillColor: '#f9f9f9' };
+        doc.styles.tableBodyEven = { fontSize: 8.5 };
+        if (tableNode.table && tableNode.table.body) {
+            tableNode.table.widths = ['12%', '18%', '18%', '16%', '20%', '16%'];
+        }
+        doc.pageSize = 'A4';
+        doc.pageMargins = [40, 92, 40, 56];
+        doc.defaultStyle = { fontSize: 9 };
+        doc.info = { title: docTitle, author: company, subject: docTitle };
+        doc.content = [
+            { text: docTitle.toUpperCase(), fontSize: 14, bold: true, color: blue, alignment: 'center', margin: [0, 0, 0, 10] },
+            { text: 'Generated: ' + generated, fontSize: 9, color: '#666666', alignment: 'center', margin: [0, 0, 0, 10] },
+            tableNode
+        ];
+    };
+
+    const buildExportButtons = () => [
+        {
+            extend: 'copy',
+            text: "<i class='fa fa-copy bigger-110 pink'></i> <span class='hidden'>Copy to clipboard</span>",
+            className: 'btn btn-white btn-primary btn-bold',
+            exportOptions: { columns: [1, 2, 3, 4, 5, 6] }
+        },
+        {
+            extend: 'csv',
+            text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to CSV</span>",
+            className: 'btn btn-white btn-primary btn-bold',
+            exportOptions: { columns: [1, 2, 3, 4, 5, 6] }
+        },
+        {
+            extend: 'excel',
+            text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to Excel</span>",
+            className: 'btn btn-white btn-primary btn-bold',
+            exportOptions: { columns: [1, 2, 3, 4, 5, 6] }
+        },
+        {
+            extend: 'pdf',
+            text: "<i class='fa fa-file-pdf-o bigger-110 red'></i> <span class='hidden'>Export to PDF</span>",
+            className: 'btn btn-white btn-primary btn-bold',
+            title: 'Supplier',
+            filename: 'Supplier',
+            exportOptions: { columns: [1, 2, 3, 4, 5, 6] },
+            customize: customizePdf
+        },
+        {
+            extend: 'print',
+            text: "<i class='fa fa-print bigger-110 grey'></i> <span class='hidden'>Print</span>",
+            className: 'btn btn-white btn-primary btn-bold',
+            autoPrint: false,
+            exportOptions: { columns: [1, 2, 3, 4, 5, 6] }
+        }
+    ];
+
     const statusBadge = (name) => {
         const label = escapeHtml(name || '');
         const active = String(label).toUpperCase() === 'ACTIVE';
@@ -71,16 +132,7 @@
             aaSorting: []
         });
         $.fn.dataTable.Buttons.defaults.dom.container.className = 'dt-buttons btn-overlap btn-group btn-overlap';
-        const exp = { columns: [1, 2, 3, 4, 5, 6] };
-        const buttonsInst = new $.fn.dataTable.Buttons(table, {
-            buttons: [
-                { extend: 'copy', className: 'btn btn-white btn-primary btn-bold', exportOptions: exp },
-                { extend: 'csv', className: 'btn btn-white btn-primary btn-bold', exportOptions: exp },
-                { extend: 'excel', className: 'btn btn-white btn-primary btn-bold', exportOptions: exp },
-                { extend: 'pdf', className: 'btn btn-white btn-primary btn-bold', title: 'Supplier', filename: 'Supplier', exportOptions: exp },
-                { extend: 'print', className: 'btn btn-white btn-primary btn-bold', autoPrint: false, exportOptions: exp }
-            ]
-        });
+        const buttonsInst = new $.fn.dataTable.Buttons(table, { buttons: buildExportButtons() });
         buttonsInst.container().appendTo($('.tableTools-container'));
         $('[data-toggle="tooltip"]').tooltip({ html: true, container: 'body' });
     };
