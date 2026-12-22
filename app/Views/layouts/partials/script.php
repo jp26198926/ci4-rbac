@@ -43,4 +43,13 @@ $(function () { $('.table-fixed-header').fixedHeader(); });
 <script src="<?= asset_url('js/ace.min.js') ?>"></script>
 
 <!-- app core (shared utilities) -->
+<script>
+window.EXPORT_BRAND = {
+    company_name: <?= json_encode($company_name ?? '') ?>,
+    company_address: <?= json_encode($company_address ?? '') ?>,
+    company_contact: <?= json_encode($company_contact ?? '') ?>,
+    company_logo: <?= json_encode(($company_logo ?? '') !== ''
+        ? asset_url('images/company/' . $company_logo) : '') ?>
+};
+</script>
 <script src="<?= js_app_url('core') ?>"></script>

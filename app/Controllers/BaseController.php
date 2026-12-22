@@ -75,6 +75,7 @@ abstract class BaseController extends Controller
             'company_name'      => $as->company_name ?? '',
             'company_address'   => $as->company_address ?? '',
             'company_contact'   => $as->company_contact ?? '',
+            'company_logo'      => $as->company_logo ?? '',
             'user_id'           => $this->session->get('user_id'),
             'username'          => $this->session->get('username'),
             'fname'             => $this->session->get('fname'),

@@ -6,27 +6,11 @@
     let table = null;
 
     const customizePdf = (doc) => {
-        const info = window.EXPORT_INFO || {};
-        const blue = '#2c5aa0';
-        const company = info.company_name || '';
-        const generated = new Date().toLocaleString();
-        const docTitle = (info.page_name || 'Supplier') + ' List';
-        const tableNode = doc.content[doc.content.length - 1];
-        doc.styles.tableHeader = { bold: true, fontSize: 9, color: '#ffffff', fillColor: blue, alignment: 'center' };
-        doc.styles.tableBodyOdd = { fontSize: 8.5, fillColor: '#f9f9f9' };
-        doc.styles.tableBodyEven = { fontSize: 8.5 };
-        if (tableNode.table && tableNode.table.body) {
-            tableNode.table.widths = ['12%', '18%', '18%', '16%', '20%', '16%'];
-        }
-        doc.pageSize = 'A4';
-        doc.pageMargins = [40, 92, 40, 56];
-        doc.defaultStyle = { fontSize: 9 };
-        doc.info = { title: docTitle, author: company, subject: docTitle };
-        doc.content = [
-            { text: docTitle.toUpperCase(), fontSize: 14, bold: true, color: blue, alignment: 'center', margin: [0, 0, 0, 10] },
-            { text: 'Generated: ' + generated, fontSize: 9, color: '#666666', alignment: 'center', margin: [0, 0, 0, 10] },
-            tableNode
-        ];
+        window.App.applyCorporatePdf(doc, {
+            title: 'Supplier',
+            fallbackTitle: 'Supplier',
+            widths: ['12%', '18%', '18%', '16%', '20%', '16%']
+        });
     };
 
     const buildExportButtons = () => [
