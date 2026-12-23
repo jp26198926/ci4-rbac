@@ -15,7 +15,7 @@
                         <div class="center">
                             <h1>
                                 <i class="ace-icon fa fa-leaf green"></i>
-                                <span class="red"><?= esc($app_code ?? '') ?></span>
+                                <!-- <span class="red"><?= esc($app_code ?? '') ?></span> -->
                                 <span class="white" id="id-text2"><?= esc($app_name ?? '') ?></span>
                             </h1>
                             <h4 class="blue" id="id-company-text">&copy; <?= esc($company_name ?? '') ?></h4>

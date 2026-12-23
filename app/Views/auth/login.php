@@ -5,7 +5,7 @@
     <div class="widget-body">
         <div class="widget-main">
             <h4 class="header blue lighter bigger">
-                <i class="ace-icon fa fa-coffee green"></i>
+                <i class="ace-icon fa fa-key green"></i>
                 Please Enter Your Information
             </h4>
 
@@ -34,40 +34,28 @@
 
                     <div class="space"></div>
 
-                    <div class="clearfix">
-                        <label class="inline">
-                            <input type="checkbox" class="ace" id="chk_remember" />
-                            <span class="lbl"> Remember Me</span>
-                        </label>
-
-                        <button type="button" id="btn_login" class="width-35 pull-right btn btn-sm btn-primary">
+                    <div>                        
+                        <button type="button" id="btn_login" class="btn btn-sm btn-block btn-primary">
                             <i class="ace-icon fa fa-key"></i>
                             <span class="bigger-110">Login</span>
-                        </button>
+                        </button>                    
+                    </div>                    
+
+                    <div class="clearfix">
+                        <label class="inline" style="margin-top: 0.5em;">
+                            <input type="checkbox" class="ace" id="chk_remember" />
+                            <span class="lbl"> Remember Me</span>
+                        </label>                        
                     </div>
 
                     <div class="space-4"></div>
                 </fieldset>
             </form>
 
-            <div class="social-or-login center">
-                <span class="bigger-110">Login Using</span>
-            </div>
-
-            <div class="social-login center">
-                <a class="btn btn-primary btn-sm" href="#">
-                    <i class="ace-icon fa fa-facebook"></i>
-                </a>
-                <a class="btn btn-info btn-sm" href="#">
-                    <i class="ace-icon fa fa-twitter"></i>
-                </a>
-                <a class="btn btn-danger btn-sm" href="#">
-                    <i class="ace-icon fa fa-google-plus"></i>
-                </a>
-            </div>
+           
         </div>
 
-        <div class="toolbar clearfix center">
+        <div class="toolbar clearfix center" style="padding: 1em 0;">
             <a href="#" data-target="#forgot-box" class="forgot-password-link">
                 <i class="ace-icon fa fa-arrow-left"></i>
                 I forgot my password

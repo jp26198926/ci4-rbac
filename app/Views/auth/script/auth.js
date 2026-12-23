@@ -33,7 +33,7 @@
         const password = $password.val().trim();
 
         if (!username || !password) {
-            showLoginError('Error: Please enter username and password.');
+            showLoginError('Please enter username and password.');
             return;
         }
 
@@ -49,7 +49,7 @@
                 resetLoginBtn();
             }
         } catch (err) {
-            showLoginError('Error: Login Failed, try again!');
+            showLoginError('Login Failed, try again!');
             resetLoginBtn();
         }
     };
