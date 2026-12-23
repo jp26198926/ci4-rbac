@@ -16,25 +16,25 @@
     const buildExportButtons = () => [
         {
             extend: 'copy',
-            text: "<i class='fa fa-copy bigger-110 pink'></i> <span class='hidden'>Copy to clipboard</span>",
+            text: "<i class='fa fa-copy bigger-110 pink' title='Copy' data-toggle='tooltip'></i> <span class='hidden'>Copy to clipboard</span>",
             className: 'btn btn-white btn-primary btn-bold',
             exportOptions: { columns: [1, 2] }
         },
         {
             extend: 'csv',
-            text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to CSV</span>",
+            text: "<i class='fa fa-file-excel-o bigger-110 warning' title='CSV' data-toggle='tooltip'></i> <span class='hidden'>Export to CSV</span>",
             className: 'btn btn-white btn-primary btn-bold',
             exportOptions: { columns: [1, 2] }
         },
         {
             extend: 'excel',
-            text: "<i class='fa fa-file-excel-o bigger-110 green'></i> <span class='hidden'>Export to Excel</span>",
+            text: "<i class='fa fa-file-excel-o bigger-110 green' title='Excel' data-toggle='tooltip'></i> <span class='hidden'>Export to Excel</span>",
             className: 'btn btn-white btn-primary btn-bold',
             exportOptions: { columns: [1, 2] }
         },
         {
             extend: 'pdf',
-            text: "<i class='fa fa-file-pdf-o bigger-110 red'></i> <span class='hidden'>Export to PDF</span>",
+            text: "<i class='fa fa-file-pdf-o bigger-110 red' title='PDF' data-toggle='tooltip'></i> <span class='hidden'>Export to PDF</span>",
             className: 'btn btn-white btn-primary btn-bold',
             title: 'Category',
             filename: 'Category',
@@ -43,7 +43,7 @@
         },
         {
             extend: 'print',
-            text: "<i class='fa fa-print bigger-110 grey'></i> <span class='hidden'>Print</span>",
+            text: "<i class='fa fa-print bigger-110 grey' title='Print' data-toggle='tooltip'></i> <span class='hidden'>Print</span>",
             className: 'btn btn-white btn-primary btn-bold',
             autoPrint: false,
             exportOptions: { columns: [1, 2] }
