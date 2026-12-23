@@ -194,8 +194,18 @@
         }
     };
 
-    const handleNew = () => {
+    const handleNew = async () => {
         $('#form_new')[0].reset();
+        const $gst = $('#txt_new_gst_type_id');
+        $gst.val($gst.find('option').filter(function () {
+            return $(this).text().trim() === 'Inclusive';
+        }).val() || '');
+        try {
+            const res = await api.get(`${BASE_URL}/products/next-code`);
+            if (res.success && res.data && res.data.code) {
+                $('#txt_new_code').val(res.data.code);
+            }
+        } catch { /* leave blank; user can type */ }
         if (typeof initChosen === 'function') initChosen('#modal_new');
         hideModalError('#modal_new');
         $('#modal_new').modal('show');
@@ -281,8 +291,9 @@
         }
     };
 
-    const handleDelete = (id, name) => {
+    const handleDelete = (id, code, name) => {
         $('#delete_id').val(id);
+        $('#delete_code').text(code);
         $('#delete_name').text(name);
         $('#delete_reason').val('');
         hideModalError('#modal_delete');
@@ -357,7 +368,7 @@
             handleEdit($(this).data('id'));
         });
         $(document).on('click', '.btn_delete', function () {
-            handleDelete($(this).data('id'), $(this).closest('tr').find('td').eq(1).text());
+            handleDelete($(this).data('id'), $(this).closest('tr').find('td').eq(1).text(), $(this).closest('tr').find('td').eq(2).text());
         });
         $('#btn_delete_confirm').on('click', handleDeleteConfirm);
         $(document).on('click', '.btn_activate', function () {

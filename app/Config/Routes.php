@@ -96,6 +96,9 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->post($path . '/activate/(:num)', $ctrl . 'Controller::activate/$1');
     }
 
+    // Products (next-code must be registered before the generic :num route)
+    $routes->get('products/next-code', 'ProductController::nextCode');
+
     // Master data modules (locations, customers, suppliers, products)
     foreach (['locations' => 'Location', 'customers' => 'Customer', 'suppliers' => 'Supplier', 'products' => 'Product'] as $path => $ctrl) {
         $routes->get($path, $ctrl . 'Controller::index');

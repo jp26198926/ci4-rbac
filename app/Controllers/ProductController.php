@@ -41,16 +41,24 @@ class ProductController extends BaseController
         return $this->respondOk($model->search($q, $filters));
     }
 
+    public function nextCode()
+    {
+        $db  = \Config\Database::connect();
+        $max = $db->query("SELECT MAX(CAST(SUBSTRING(code, 2) AS UNSIGNED)) AS n FROM products WHERE code REGEXP '^P[0-9]{6}$'")->getRow();
+        $n   = (int) ($max->n ?? 0) + 1;
+        return $this->respondOk(['code' => 'P' . str_pad((string) $n, 6, '0', STR_PAD_LEFT)]);
+    }
+
     public function create()
     {
         if (!can('add', $this->moduleSlug)) return $this->denyAccess();
         $model = new ProductModel();
         $rules = [
-            'code'        => 'permit_empty|max_length[50]|is_unique[products.code]',
+            'code'        => 'required|max_length[50]|is_unique[products.code]',
             'name'        => 'required|max_length[100]|is_unique[products.name]',
-            'category_id' => 'permit_empty|integer',
-            'uom_id'      => 'permit_empty|integer',
-            'gst_type_id' => 'permit_empty|integer',
+            'category_id' => 'required|integer',
+            'uom_id'      => 'required|integer',
+            'gst_type_id' => 'required|integer',
             'price'       => 'permit_empty|decimal',
             'stock'       => 'permit_empty|decimal',
             'description' => 'permit_empty',
