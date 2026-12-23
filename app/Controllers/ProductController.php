@@ -37,6 +37,10 @@ class ProductController extends BaseController
         $filters = [
             'code' => (string) $this->request->getGet('code'),
             'name' => (string) $this->request->getGet('name'),
+            'category_id' => (string) $this->request->getGet('category_id'),
+            'uom_id' => (string) $this->request->getGet('uom_id'),
+            'gst_type_id' => (string) $this->request->getGet('gst_type_id'),
+            'status_id' => (string) $this->request->getGet('status_id'),
         ];
         return $this->respondOk($model->search($q, $filters));
     }

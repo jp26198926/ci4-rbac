@@ -145,10 +145,18 @@
 
     const runAdvanceSearch = () => {
         const params = {};
-        const code_ = $('#code_asearch').val();
-        if (code_) params.code_ = code_;
-        const name_ = $('#name_asearch').val();
-        if (name_) params.name_ = name_;
+        const code = $('#code_asearch').val();
+        const name = $('#name_asearch').val();
+        const category = $('#category_id_asearch').val();
+        const uom = $('#uom_id_asearch').val();
+        const gst = $('#gst_type_id_asearch').val();
+        const status = $('#status_id_asearch').val();
+        if (code) params.code = code;
+        if (name) params.name = name;
+        if (category) params.category_id = category;
+        if (uom) params.uom_id = uom;
+        if (gst) params.gst_type_id = gst;
+        if (status) params.status_id = status;
         loadTable(params);
     };
 
@@ -358,7 +366,7 @@
             $('#modal_asearch').modal('hide');
             runAdvanceSearch();
         });
-        $(document).on('keypress', '#code_asearch', '#name_asearch', (e) => {
+        $(document).on('keypress', '#code_asearch, #name_asearch, #category_id_asearch, #uom_id_asearch, #gst_type_id_asearch, #status_id_asearch', (e) => {
             if (e.which === 13) { e.preventDefault(); $('#btn_asearch_start').trigger('click'); }
         });
         $(document).on('click', '.btn_view', function () {

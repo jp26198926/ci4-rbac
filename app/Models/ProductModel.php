@@ -35,6 +35,10 @@ class ProductModel extends Model
         }
         if (!empty($filters['code'])) { $builder->like('products.code', $filters['code']); }
         if (!empty($filters['name'])) { $builder->like('products.name', $filters['name']); }
+        if (!empty($filters['category_id'])) { $builder->where('products.category_id', (int) $filters['category_id']); }
+        if (!empty($filters['uom_id'])) { $builder->where('products.uom_id', (int) $filters['uom_id']); }
+        if (!empty($filters['gst_type_id'])) { $builder->where('products.gst_type_id', (int) $filters['gst_type_id']); }
+        if (!empty($filters['status_id'])) { $builder->where('products.status_id', (int) $filters['status_id']); }
         return $builder->orderBy('products.id')->get()->getResult();
     }
 }
