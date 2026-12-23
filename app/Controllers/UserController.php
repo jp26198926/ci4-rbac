@@ -84,7 +84,13 @@ class UserController extends BaseController
     public function read($id)
     {
         $model = new UserModel();
-        $row   = $model->find($id);
+        $row   = $model->withDeleted()
+            ->select('users.id, users.username, users.fname, users.mname, users.lname, users.email, users.signature_data, users.department_id, users.role_id, users.status_id, users.deleted_at, roles.name AS role_name, user_statuses.name AS status_name, departments.name AS department_name')
+            ->join('roles', 'roles.id = users.role_id', 'left')
+            ->join('user_statuses', 'user_statuses.id = users.status_id', 'left')
+            ->join('departments', 'departments.id = users.department_id', 'left')
+            ->where('users.id', (int) $id)
+            ->first();
         if (!$row) return $this->respondError('Error: Record not found.');
         return $this->respondOk(audit_names($row, 'users'));
     }
